@@ -19,7 +19,7 @@
     "migrate:up": "migrate-mongo up",
     "migrate:down": "migrate-mongo down",
     "migrate:status": "migrate-mongo status",
-    "stripe": "stripe listen --forward-to localhost:3001/api/stripe/webhook"
+    "stripe": "nitro-stripe-webhooks"
   },
   "dependencies": {
     "@stripe/stripe-js": "^1.34.0",

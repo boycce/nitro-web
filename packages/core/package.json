@@ -6,6 +6,9 @@
   "description": "Nitro is a battle-tested, modular base project to turbocharge your projects, styled using Tailwind 🚀",
   "type": "module",
   "main": "./client/index.ts",
+  "bin": {
+    "nitro-stripe-webhooks": "./server/stripe-webhooks.js"
+  },
   "exports": {
     ".": "./client/index.ts",
     "./client/imgs/*": "./client/imgs/*",
