@@ -16,6 +16,7 @@ export { useFetchDoc, useFetchCol, useFetchSharedCol, clearCache } from './use-f
 
 // Component Pages
 export { Signin } from '../components/auth/signin'
+export { GoogleBtn, GoogleIcon } from '../components/auth/google-btn'
 export { Signup } from '../components/auth/signup'
 export { ResetInstructions, ResetPassword } from '../components/auth/reset'
 export { InviteConfirm } from '../components/auth/inviteConfirm'

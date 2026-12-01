@@ -1,6 +1,6 @@
 import { 
   Topbar, Field, Button, FormError, request, queryObject, injectedConfig, updateJwt, onChange, 
-  getSignoutStore, getInitialStore,
+  getSignoutStore, getInitialStore, GoogleBtn,
 } from 'nitro-web'
 import { Config, Errors } from 'nitro-web/types'
 import { Fragment } from 'react'
@@ -55,22 +55,28 @@ export function Signin({ className, elements, redirectTo, hideSignup, config }: 
     try {
       if (isLoading) return
       const data = await request('post /api/signin', state, e, setIsLoading, setState)
-      // Keep it loading until we navigate
-      setIsLoading(true)
-      setStore((s) => ({ ...getSignoutStoreFn(s, getInitialStore()), ...data }))
-      setTimeout(() => { // wait for setStore
-        if (location.search.includes('redirect')) navigate(location.search.replace('?redirect=', ''))
-        else navigate(redirectTo || '/')
-      }, 10) 
+      signedIn(data as object)
     } catch (e) {
       return setState({ ...state, errors: e as Errors})
     }
+  }
+
+  function signedIn(data: object) {
+    // Keep it loading until we navigate
+    setIsLoading(true)
+    setStore((s) => ({ ...getSignoutStoreFn(s, getInitialStore()), ...data }))
+    setTimeout(() => { // wait for setStore
+      if (location.search.includes('redirect')) navigate(location.search.replace('?redirect=', ''))
+      else navigate(redirectTo || '/')
+    }, 10)
   }
 
   return (
     <div className={className}>
       {!!Elements.Header && Elements.Header}
       <Topbar title={<Fragment>Sign in to your Account</Fragment>} />
+
+      <GoogleBtn className="mb-6" separator onSignin={signedIn} onError={(errors) => setState((s) => ({ ...s, errors: errors }))} />
 
       <form onSubmit={onSubmit} class="mb-0">
         <div>

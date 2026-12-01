@@ -1,4 +1,6 @@
-import { Button, Field, FormError, Topbar, request, injectedConfig, onChange, getSignoutStore, getInitialStore } from 'nitro-web'
+import {
+  Button, Field, FormError, Topbar, request, injectedConfig, onChange, getSignoutStore, getInitialStore, GoogleBtn,
+} from 'nitro-web'
 import { Config, Errors } from 'nitro-web/types'
 import { Fragment } from 'react'
 
@@ -31,17 +33,26 @@ export function Signup({ className, elements, redirectTo, config }: signupProps)
     try {
       if (isLoading) return
       const data = await request('post /api/signup', state, e, setIsLoading, setState)
-      setStore((s) => ({ ...getSignoutStoreFn(s, getInitialStore()), ...data }))
-      setTimeout(() => navigate(redirectTo || '/'), 10) // wait for setStore
+      signedUp(data as object)
     } catch (e) {
       setState((prev) => ({ ...prev, errors: e as Errors }))
     }
   }
   
+  function signedUp(data: object) {
+    setStore((s) => ({ ...getSignoutStoreFn(s, getInitialStore()), ...data }))
+    setTimeout(() => navigate(redirectTo || '/'), 10) // wait for setStore
+  }
+
   return (
     <div className={className}>
       {!!Elements.Header && Elements.Header}
       <Topbar title={<Fragment>Start your 21 day Free Trial</Fragment>} />
+
+      <GoogleBtn
+        className="mb-6" separator data={{ company: state.company }}
+        onSignin={signedUp} onError={(errors) => setState((s) => ({ ...s, errors: errors }))}
+      />
 
       <form onSubmit={onSubmit} class="mb-0">
         <div class="grid grid-cols-2 gap-6">  

@@ -4,6 +4,7 @@ type InjectedConfig = {
   awsUrl?: string
   baseUrl: string
   env: string
+  googleClientId?: string // turns on Google sign in when set
   googleMapsApiKey?: string
   isDemo: boolean // implicitly defined by webpack
   isStatic: boolean // implicitly defined by webpack

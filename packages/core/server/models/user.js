@@ -9,6 +9,7 @@ export default {
     email: { type: 'email', required: true, index: 'unique' },
     isAdmin: { type: 'boolean', default: false },
     firstName: { type: 'string', required: true },
+    googleId: { type: 'string', index: true }, // set by Google sign in
     lastName: { type: 'string', required: true },
     stripeCustomer: { type: 'any' },
     stripeSubscription: { type: 'any' },
@@ -24,7 +25,7 @@ export default {
   },
 
   findBL: ['password', 'inviteToken', 'resetToken'],
-  updateBL: ['password', 'inviteToken', 'resetToken', 'company', 'status', 'stripeSubscription', 'isAdmin', 'usedFreeTrial'],
+  updateBL: ['password', 'inviteToken', 'resetToken', 'company', 'status', 'stripeSubscription', 'isAdmin', 'usedFreeTrial', 'googleId'],
 
   messages: {
     lastName: {

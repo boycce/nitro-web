@@ -17,6 +17,7 @@ const config = {
   mailgunKey: process.env.mailgunKey,
   mailtrapKey: process.env.mailtrapKey,
   masterPassword: process.env.masterPassword,
+  googleClientId: process.env.googleClientId, // turns on Google sign in, leave empty to hide it
   mongoUrl: process.env.mongoUrl,
   publicPath: process.env.publicPath,
   port: port || 3000,
@@ -52,6 +53,7 @@ const config = {
     awsUrl: process.env.awsUrl,
     baseUrl: process.env.baseUrl || ('http://localhost:' + (port || 3000)),
     env: env,
+    googleClientId: process.env.googleClientId, // turns on Google sign in
     googleMapsApiKey: process.env.googleMapsApiKey,
     name: process.env.name,
     placeholderEmail: process.env.placeholderEmail, // dev-only, lets the Claude browser auto-login (core claudeDevAuth)

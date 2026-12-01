@@ -51,6 +51,7 @@
     "dotenv": "^14.3.2",
     "express": "^4.17.1",
     "express-fileupload": "^1.1.6",
+    "google-auth-library": "^10.9.1",
     "inline-css": "^4.0.2",
     "jsonwebtoken": "^9.0.2",
     "mailtrap": "^6.2.1",

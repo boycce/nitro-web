@@ -6,6 +6,7 @@ import passportLocal from 'passport-local'
 import { Strategy as JwtStrategy, ExtractJwt } from 'passport-jwt'
 import db, { isId } from 'monastery'
 import jsonwebtoken from 'jsonwebtoken'
+import { OAuth2Client } from 'google-auth-library'
 import { getDomain } from 'tldts'
 import { sendEmail, requiredEmailConfigKeys, optionalEmailConfigKeys } from 'nitro-web/server'
 import { isArray, pick, ucFirst, capitalise, fullNameSplit, isEmail } from 'nitro-web/util'
@@ -15,15 +16,19 @@ const JWT_SECRET = process.env.JWT_SECRET || 'replace_this_with_secure_env_secre
 const resetMaxAge = 1000 * 60 * 60 * 48 // 48 hours
 const inviteMaxAge = 1000 * 60 * 60 * 24 * 182 // 6 months
 let authConfig = null
+const googleClient = new OAuth2Client()
 const resolveBaseUrlWarned = new Set()
 const requiredConfigKeys = [...requiredEmailConfigKeys]
-const optionalConfigKeys = [...optionalEmailConfigKeys, 'masterPassword', 'isNotMultiTenant', 'autoAddExistingUsers', 'limitOneTenantPerUser']
+const optionalConfigKeys = [
+  ...optionalEmailConfigKeys, 'masterPassword', 'isNotMultiTenant', 'autoAddExistingUsers', 'limitOneTenantPerUser', 'googleClientId',
+]
 
 export const auth = {
   userFindFromProvider, userSigninGetStore, getStore, addUserToCompany,
   userCreate, passwordValidate, tokenCreate, tokenParse, tokenSend,
   tokenConfirmForReset, tokenConfirmForSingleTenant, tokenConfirmForMultiTenant,
   getBaseUrl, invitePreConfirm, inviteConfirm, updateMemberRole, removeMember,
+  googleUserCreate,
 }
 
 export const routes = {
@@ -32,6 +37,7 @@ export const routes = {
   'get     /api/signout': [signout],
   'post    /api/signin': [signin], // [todo: route gaurd basic limiter]
   'post    /api/signup': [signup], // [todo: route gaurd Altcha]
+  'post    /api/signin/google': [signinGoogle], // only works when config.googleClientId is set
   'post    /api/reset-instructions': [resetInstructions],
   'post    /api/reset-confirm/:token': [resetConfirm], // was reset-password
   'post    /api/invite-instructions': [inviteInstructions],
@@ -149,6 +155,30 @@ function signin(req, res) {
       res.error(err)
     }
   })(req, res)
+}
+
+async function signinGoogle(req, res) {
+  // Checks Google's id token locally, then signs in, links, or creates the user
+  try {
+    if (!authConfig.googleClientId) throw new Error('Google sign in isn\'t set up.')
+    const ticket = await googleClient.verifyIdToken({ idToken: req.body.credential || '', audience: authConfig.googleClientId })
+      .catch((err) => console.error('Google sign in rejected:', err.message))
+    const info = ticket?.getPayload()
+    if (!info?.email || !info.email_verified) throw new Error('Google sign in didn\'t work, please try again.')
+
+    const email = info.email.toLowerCase()
+    let isNew = false
+    let user = await db.user.findOne({ query: { $or: [{ googleId: info.sub }, { email: email }] } })
+    if (!user) {
+      user = await auth.googleUserCreate(info, auth.getBaseUrl(req), req.body)
+      isNew = true
+    } else if (!user.googleId) {
+      await db.user.update({ query: user._id, data: { googleId: info.sub }, blacklist: false })
+    }
+    res.send({ ...await auth.userSigninGetStore(await auth.userFindFromProvider({ _id: user._id }), req.query.desktop), isNew })
+  } catch (err) {
+    res.error(err)
+  }
 }
 
 function signout(req, res) {
@@ -424,6 +454,26 @@ export async function userFindFromProvider(query, passwordToCheck) {
     delete user.password
     return user
   }
+}
+
+export async function googleUserCreate(info, baseUrl, body = {}) {
+  /**
+   * Creates the user on a first Google sign in, with a company from the sign up form or named after them if multi tenant
+   * @param {object} info - Google's id token payload, e.g. { sub, email, given_name, family_name }
+   * @param {string} baseUrl - for the welcome email
+   * @param {object} [body] - extra sign up fields from the page, e.g. { company: { business: { name } } }
+   */
+  const email = info.email.toLowerCase()
+  const [first, last] = fullNameSplit(info.name || '')
+  const firstName = info.given_name || first || email.split('@')[0]
+  const companyName = typeof body.company?.business?.name === 'string' && body.company.business.name.trim()
+  return auth.userCreate({
+    email: email,
+    googleId: info.sub,
+    firstName: firstName,
+    lastName: info.family_name || last,
+    ...(authConfig.isNotMultiTenant ? {} : { company: { business: { name: companyName || info.name || firstName } } }),
+  }, baseUrl)
 }
 
 export async function userSigninGetStore(user, isDesktop) {

@@ -210,7 +210,7 @@ function loadGoogleMaps(googleMapsApiKey) {
     // script has already been inserted
     } else {
       // script has already loaded
-      if (window.google) {
+      if (window.google?.maps) {
         res()
       // script hasn't been loaded yet
       } else {
