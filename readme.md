@@ -57,7 +57,7 @@ In development, set `placeholderEmail` in `.env` to let the Claude browser auto-
 
 The `sendEmail` utility compiles and sends Nunjuck templates with Mailgun.
 
-1. Templates are placed in `/server/email/`, three are available by default: welcome, reset-password, invite-user
+1. Templates are placed in `/server/email/`, three are available by default: welcome, reset-instructions, invite-instructions
 2. You can test the email templates at [http://localhost:3000/email/welcome](http://localhost:3000/email/welcome)
 3. Update the `emailFrom`, `emailReplyTo`, `emailTestMode`, `mailgunKey`, `mailgunDomain` in the your .env once you are ready to send (or set `mailtrapKey` instead to send with Mailtrap, Mailgun is used when both are set)
 4. Keep real inboxes out of development and staging: set `emailRedirectTo` and every email, including the password reset and invite emails nitro sends itself, goes to that address instead, with the intended recipients in the subject. Leave it unset in production.

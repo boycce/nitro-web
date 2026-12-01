@@ -5,7 +5,7 @@
  *   mailtrapKey?: string, name?: string, pwd?: string, emailRedirectTo?: string }} Config
  *
  * @param {object} opts
- * @param {string} opts.template - Template name or raw HTML, e.g., 'reset-password'
+ * @param {string} opts.template - Template name or raw HTML, e.g., 'reset-instructions'
  * @param {string} opts.to - Recipient(s), e.g. "Bruce<bruce@wayneenterprises.com>,..."
  * @param {Config} opts.config - Config object
  * @param {string} [opts.cc] - CC, e.g. "Bruce<bruce@wayneenterprises.com>,..."

@@ -28,7 +28,7 @@ export const optionalEmailConfigKeys = ['emailRedirectTo', 'emailReplyTo', 'emai
  *   mailtrapKey?: string, name?: string, pwd?: string, emailRedirectTo?: string }} Config
  *
  * @param {object} opts
- * @param {string} opts.template - Template name or raw HTML, e.g., 'reset-password'
+ * @param {string} opts.template - Template name or raw HTML, e.g., 'reset-instructions'
  * @param {string} opts.to - Recipient(s), e.g. "Bruce<bruce@wayneenterprises.com>,..."
  * @param {Config} opts.config - Config object
  * @param {string} [opts.cc] - CC, e.g. "Bruce<bruce@wayneenterprises.com>,..."
@@ -176,7 +176,7 @@ async function getTemplate(settings) {
         html = await inlineCssForPath(html, settings.emailTemplateDir)
       } catch (e) {
         // If the CSS is not found, use default nitro CSS file
-        if (templateName == 'reset-password' || templateName == 'welcome') {
+        if (['reset-instructions', 'invite-instructions', 'welcome'].includes(templateName)) {
           html = await inlineCssForPath(html, `${_dirname}`)
         } else {
           throw e

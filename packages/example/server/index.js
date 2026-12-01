@@ -25,7 +25,8 @@ server.listen({ port: config.portServer, host: '0.0.0.0' }, async () => {
  * Transactional Mailgun emails:
  *
  *   The `sendEmail` utility compiles and sends Nunjuck templates with Mailgun.
- *   1. Templates must be placed in the `/server/email/` directory, there are 3 available by default: welcome, reset-password, invite-user
+ *   1. Templates must be placed in the `/server/email/` directory, 3 are available by default:
+ *      welcome, reset-instructions, invite-instructions
  *   2. You can test the email templates at http://localhost:3000/email/welcome
  *   3. Update the `emailFrom`, `emailReplyTo`, `emailTestMode`, `mailgunKey`, `mailgunDomain` in the your .env once you are ready to send
  *      (or set `mailtrapKey` instead to send with Mailtrap, Mailgun is used when both are set)
