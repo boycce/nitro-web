@@ -1829,6 +1829,10 @@ video {
   height: 100%;
 }
 
+.h-px {
+  height: 1px;
+}
+
 .max-h-\[180px\] {
   max-height: 180px;
 }
@@ -3515,6 +3519,10 @@ video {
   opacity: 0.5;
 }
 
+.opacity-\[0\.01\] {
+  opacity: 0.01;
+}
+
 .opacity-\[10\%\] {
   opacity: 10%;
 }
@@ -4499,6 +4507,11 @@ video {
   .group:hover .group-hover\:bg-accent {
   --tw-bg-opacity: 1;
   background-color: rgb(var(--accent) / var(--tw-bg-opacity, 1));
+}
+
+  .group:hover .group-hover\:bg-muted {
+  --tw-bg-opacity: 1;
+  background-color: rgb(var(--muted) / var(--tw-bg-opacity, 1));
 }
 
   .group:hover .group-hover\:bg-primary\/\[0\.03\] {
