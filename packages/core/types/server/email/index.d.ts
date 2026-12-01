@@ -49,6 +49,7 @@ export const requiredEmailConfigKeys: string[];
 export const optionalEmailConfigKeys: string[];
 /**
  * Sends an email using a predefined template, with optional data/or recipientVariables
+ * Sends with Mailgun when config.mailgunKey is set, otherwise Mailtrap when config.mailtrapKey is set
  */
 export type Config = {
     baseUrl?: string;
