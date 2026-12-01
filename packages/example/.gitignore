@@ -10,8 +10,8 @@ node_modules
 *.log
 
 # User files
-.env
-.env.local
+.env*
+!.env.example
 /docs/
 resources/me
 migrate-mongo-config-*
