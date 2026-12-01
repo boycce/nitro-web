@@ -8,7 +8,7 @@ import db, { isId } from 'monastery'
 import jsonwebtoken from 'jsonwebtoken'
 import { getDomain } from 'tldts'
 import { sendEmail, requiredEmailConfigKeys, optionalEmailConfigKeys } from 'nitro-web/server'
-import { isArray, pick, ucFirst, fullNameSplit, isEmail } from 'nitro-web/util'
+import { isArray, pick, ucFirst, capitalise, fullNameSplit, isEmail } from 'nitro-web/util'
 // Todo: detect if the user is already invited to the company, instead of token error
 
 const JWT_SECRET = process.env.JWT_SECRET || 'replace_this_with_secure_env_secret'
@@ -733,7 +733,8 @@ export async function tokenSend({ type, id, payload, beforeUpdate, beforeSendEma
     if (!result._output.matchedCount) throw new Error('Invalid user id to update the token for')
   }
 
-  // Send email
+  // Send email, user invites have no company so name the app instead
+  if (!emailData.companyName) emailData.companyName = capitalise(authConfig.name)
   const emailOpts = {
     config: { ...authConfig, baseUrl: baseUrl || authConfig.baseUrl },
     template: type === 'reset' ? 'reset-instructions' : 'invite-instructions',
