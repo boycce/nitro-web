@@ -53,6 +53,7 @@
     "express-fileupload": "^1.1.6",
     "inline-css": "^4.0.2",
     "jsonwebtoken": "^9.0.2",
+    "mailtrap": "^6.2.1",
     "nodemailer": "^10.6.2",
     "nodemailer-mailgun-transport": "^2.0.2",
     "nunjucks": "^3.2.2",

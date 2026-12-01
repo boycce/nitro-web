@@ -1,7 +1,9 @@
 // @ts-nocheck
+// Sends Nunjucks email templates with Mailgun via nodemailer by default, or Mailtrap's batchSend when only mailtrapKey is set
 // import axios from '@hokify/axios'
 import nodemailer from 'nodemailer'
 import mailgun from 'nodemailer-mailgun-transport'
+import { MailtrapClient } from 'mailtrap'
 import nunjucks from 'nunjucks'
 import inlineCss from 'inline-css'
 import { dirname, join } from 'path'
@@ -11,16 +13,19 @@ import { getDirectories, ucFirst } from 'nitro-web/util'
 
 let templates = {}
 let nodemailerMailgun = undefined
+let mailtrap = undefined
 const _dirname = dirname(fileURLToPath(import.meta.url)) + '/'
 
 export const requiredEmailConfigKeys = ['baseUrl', 'emailFrom', 'name', 'env']
-export const optionalEmailConfigKeys = ['emailRedirectTo', 'emailReplyTo', 'emailTestMode', 'mailgunDomain', 'mailgunKey']
+export const optionalEmailConfigKeys = ['emailRedirectTo', 'emailReplyTo', 'emailTestMode', 'mailgunDomain', 'mailgunKey',
+  'mailtrapKey']
 
 
 /**
  * Sends an email using a predefined template, with optional data/or recipientVariables
+ * Sends with Mailgun when config.mailgunKey is set, otherwise Mailtrap when config.mailtrapKey is set
  * @typedef {{ baseUrl?: string, emailFrom?: string, env?: string, mailgunDomain?: string, mailgunKey?: string,
- *   name?: string, pwd?: string, emailRedirectTo?: string }} Config
+ *   mailtrapKey?: string, name?: string, pwd?: string, emailRedirectTo?: string }} Config
  *
  * @param {object} opts
  * @param {string} opts.template - Template name or raw HTML, e.g., 'reset-password'
@@ -62,14 +67,17 @@ export async function sendEmail({
   for (const key of requiredEmailConfigKeys) {
     if (!config[key]) throw new Error(`sendEmail: config.${key} is missing`)
   }
-  if (!isTest && (!config.mailgunKey || !config.mailgunDomain)) {
-    throw new Error('sendEmail: config.mailgunKey and config.mailgunDomain are required')
+  const useMailtrap = !config.mailgunKey && !!config.mailtrapKey
+  if (!isTest && !useMailtrap && (!config.mailgunKey || !config.mailgunDomain)) {
+    throw new Error('sendEmail: config.mailgunKey and config.mailgunDomain (or config.mailtrapKey) are required')
   }
   if (!template) throw new Error('sendEmail: `template` missing')
   if (!to) throw new Error('sendEmail: `to` missing')
 
-  // Setup nodemailer once
-  if (!nodemailerMailgun && !isTest) {
+  // Setup the sender once
+  if (!isTest && useMailtrap) {
+    if (!mailtrap) mailtrap = new MailtrapClient({ token: config.mailtrapKey })
+  } else if (!isTest && !nodemailerMailgun) {
     nodemailerMailgun = nodemailer.createTransport(
       mailgun({ auth: { api_key: config.mailgunKey, domain: config.mailgunDomain }})
     )
@@ -125,7 +133,7 @@ export async function sendEmail({
     bcc: redirectTo ? undefined : bcc,
     emailTemplateDir: getDirectories(path, config.pwd).emailTemplateDir,
     from: from,
-    headers: headers,
+    headers: Object.fromEntries(Object.entries(headers || {}).filter(([, v]) => v)),
     isDev: config.env === 'development',
     recipientVariables: recipientVariables,
     replyTo: replyTo,
@@ -141,6 +149,7 @@ export async function sendEmail({
   // Grab html and send
   let html = template.match('<') ? template : await getTemplate(settings)
   if (!html) throw new Error('Sendmail: No template returned from getTemplate(..)')
+  if (useMailtrap) return await sendWithMailtrap(settings, html)
   return await sendWithMailgun(settings, html) // note, mailgun errors are resolved
 }
 
@@ -197,6 +206,11 @@ function getNameEmail(nameEmail) {
   return [name, email]
 }
 
+function attachmentNames(attachments) {
+  // Lists attachments by name and size for test mode logs
+  return attachments?.map((a) => `${a.filename} (${a.content?.length} bytes)`)
+}
+
 function processTemplate(settings, html) {
   // If sending to only one email, replace mailgun placeholders before they reach mailgun (handy for testing templates)
   if (!settings.to.match(/,/) && Object.keys(settings.recipientVariables).length) {
@@ -220,16 +234,18 @@ function processTemplate(settings, html) {
   return html
 }
 
+/* ---- Mailgun ------------------------------- */
+
 async function sendWithMailgun(settings, html) {
   // Supports batch sending via recipientVariables, limit 1000 emails
   // https://documentation.mailgun.com/en/latest/user_manual.html?highlight=batch%20sending#batch-sending
-  const processedhtml = await processTemplate(settings, html)
+  const processedhtml = processTemplate(settings, html)
   const mailgunOpts = {
     ...(settings.cc ? { cc: settings.cc } : {}),
     ...(settings.bcc ? { bcc: settings.bcc } : {}),
     ...(settings.attachments?.length ? { attachments: settings.attachments } : {}),
     // Extra headers go to Mailgun as h:<name>, e.g. List-Unsubscribe for one-click unsubscribe (RFC 8058)
-    ...Object.fromEntries(Object.entries(settings.headers || {}).filter(([, v]) => v).map(([k, v]) => ['h:' + k, v])),
+    ...Object.fromEntries(Object.entries(settings.headers).map(([k, v]) => ['h:' + k, v])),
     from: settings.from,
     html: processedhtml,
     'h:Reply-To': settings.replyTo,
@@ -247,19 +263,61 @@ async function sendWithMailgun(settings, html) {
       ...mailgunOpts,
       html: null,
       'recipient-variables': settings.recipientVariables,
-      attachments: settings.attachments?.map((a) => `${a.filename} (${a.content?.length} bytes)`),
+      attachments: attachmentNames(settings.attachments),
     })
   }
   if (settings.test) return processedhtml
 
-  return new Promise((resolve, reject) => {
-    nodemailerMailgun.sendMail(mailgunOpts, function(err, info) {
-      if (err) {
-        console.error('SendEmail mailgun error')
-        reject(err)
-      } else {
-        resolve(info)
-      }
-    })
+  try {
+    return await nodemailerMailgun.sendMail(mailgunOpts)
+  } catch (err) {
+    console.error('SendEmail mailgun error')
+    throw err
+  }
+}
+
+/* ---- Mailtrap ------------------------------ */
+
+function toAddresses(nameEmails) {
+  // Turns 'Bruce<bruce@gmail.com>,...' into [{ name, email }] for Mailtrap
+  return nameEmails?.split(',').map((nameEmail) => {
+    const [name, email] = getNameEmail(nameEmail.trim())
+    return name.trim() ? { name: name.trim(), email: email } : { email }
   })
+}
+
+async function sendWithMailtrap(settings, html) {
+  // Mailtrap has no recipient-variables, so each `to` gets their own email in one batch request, limit 500 emails
+  const attachments = settings.attachments?.map((a) => ({ filename: a.filename, content: a.content, type: a.contentType }))
+  const base = { from: toAddresses(settings.from)[0], reply_to: toAddresses(settings.replyTo)[0] }
+  const requests = settings.to.split(',').map((to, i) => {
+    const vars = settings.recipientVariables?.[getNameEmail(to)[1]]
+    const one = { ...settings, to: to, recipientVariables: vars ? { [to]: vars } : {} }
+    return {
+      html: processTemplate(one, html),
+      subject: one.subject,
+      to: toAddresses(to),
+      ...(i === 0 ? { cc: toAddresses(settings.cc), bcc: toAddresses(settings.bcc) } : {}),
+      headers: settings.headers,
+      attachments: attachments,
+    }
+  })
+  if (settings.test && settings.isDev) {
+    console.info('Test mode: sendEmail mailtrapOpts', {
+      base: base,
+      requests: requests.map((o) => ({ ...o, html: null, attachments: attachmentNames(o.attachments) })),
+    })
+  }
+  if (settings.test) return requests.length === 1 ? requests[0].html : requests.map((o) => o.html)
+
+  // Failed recipients come back in the response rather than throwing
+  try {
+    const res = await mailtrap.batchSend({ base, requests })
+    const errors = res.responses.flatMap((r) => r.errors || [])
+    if (errors.length) throw new Error('SendEmail mailtrap error: ' + errors.join(', '))
+    return res
+  } catch (err) {
+    console.error('SendEmail mailtrap error')
+    throw err
+  }
 }

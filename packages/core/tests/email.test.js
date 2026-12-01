@@ -58,3 +58,28 @@ test('sendEmail passes extra headers to Mailgun as h: fields, which the transpor
     console.info = info
   }
 })
+
+test('sendEmail uses Mailtrap when only mailtrapKey is set, one email per to recipient in one batch', async () => {
+  const info = console.info
+  const logged = []
+  console.info = (...args) => logged.push(args)
+  try {
+    const html = await sendEmail({
+      config: { baseUrl: 'http://localhost:3000', emailFrom: 'Nitro<support@nitro.test>', name: 'nitro',
+        env: 'development', emailTestMode: true, pwd: process.cwd(), mailtrapKey: 'test-key' },
+      template: '<p>%recipient.greet%</p>',
+      subject: 'Hey %recipient.name%',
+      to: 'Jane<jane@customer.test>,Bob<bob@customer.test>',
+      headers: { 'List-Unsubscribe': '<https://nitro.test/unsubscribe>' },
+    })
+    assert.deepEqual(html, ['<p>Hi Jane</p>', '<p>Hi Bob</p>'])
+    const sent = logged.find((args) => args[0] === 'Test mode: sendEmail mailtrapOpts')?.[1]
+    assert.deepEqual(sent.base.from, { name: 'Nitro', email: 'support@nitro.test' })
+    assert.equal(sent.requests.length, 2)
+    assert.deepEqual(sent.requests[1].to, [{ name: 'Bob', email: 'bob@customer.test' }])
+    assert.equal(sent.requests[1].subject, 'Hey Bob')
+    assert.equal(sent.requests[0].headers['List-Unsubscribe'], '<https://nitro.test/unsubscribe>')
+  } finally {
+    console.info = info
+  }
+})

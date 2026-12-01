@@ -28,6 +28,7 @@ server.listen({ port: config.portServer, host: '0.0.0.0' }, async () => {
  *   1. Templates must be placed in the `/server/email/` directory, there are 3 available by default: welcome, reset-password, invite-user
  *   2. You can test the email templates at http://localhost:3000/email/welcome
  *   3. Update the `emailFrom`, `emailReplyTo`, `emailTestMode`, `mailgunKey`, `mailgunDomain` in the your .env once you are ready to send
+ *      (or set `mailtrapKey` instead to send with Mailtrap, Mailgun is used when both are set)
  *
  *   Example:
  * 

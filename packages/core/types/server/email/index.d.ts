@@ -1,7 +1,8 @@
 /**
  * Sends an email using a predefined template, with optional data/or recipientVariables
+ * Sends with Mailgun when config.mailgunKey is set, otherwise Mailtrap when config.mailtrapKey is set
  * @typedef {{ baseUrl?: string, emailFrom?: string, env?: string, mailgunDomain?: string, mailgunKey?: string,
- *   name?: string, pwd?: string, emailRedirectTo?: string }} Config
+ *   mailtrapKey?: string, name?: string, pwd?: string, emailRedirectTo?: string }} Config
  *
  * @param {object} opts
  * @param {string} opts.template - Template name or raw HTML, e.g., 'reset-password'
@@ -55,6 +56,7 @@ export type Config = {
     env?: string;
     mailgunDomain?: string;
     mailgunKey?: string;
+    mailtrapKey?: string;
     name?: string;
     pwd?: string;
     emailRedirectTo?: string;

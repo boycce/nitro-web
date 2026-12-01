@@ -15,6 +15,7 @@ const config = {
   homepage: _require(pwd + 'package.json').homepage,
   mailgunDomain: process.env.mailgunDomain,
   mailgunKey: process.env.mailgunKey,
+  mailtrapKey: process.env.mailtrapKey,
   masterPassword: process.env.masterPassword,
   mongoUrl: process.env.mongoUrl,
   publicPath: process.env.publicPath,
