@@ -7,6 +7,7 @@ export function invitePreConfirm(req: any, res: any): Promise<void>;
 export function updateMemberRole(req: any, res: any): Promise<void>;
 export function removeMember(req: any, res: any): Promise<void>;
 export function userFindFromProvider(query: any, passwordToCheck: any, ...args: any[]): Promise<any>;
+export function googleUserCreate(info: any, baseUrl: any, body?: {}): Promise<any>;
 export function userSigninGetStore(user: any, isDesktop: any): Promise<{
     jwt: any;
     user: any;
@@ -110,12 +111,14 @@ export namespace auth {
     export { inviteConfirm };
     export { updateMemberRole };
     export { removeMember };
+    export { googleUserCreate };
 }
 export const routes: {
     'get     /api/store': (typeof store)[];
     'get     /api/signout': (typeof signout)[];
     'post    /api/signin': (typeof signin)[];
     'post    /api/signup': (typeof signup)[];
+    'post    /api/signin/google': (typeof signinGoogle)[];
     'post    /api/reset-instructions': (typeof resetInstructions)[];
     'post    /api/reset-confirm/:token': (typeof resetConfirm)[];
     'post    /api/invite-instructions': (typeof inviteInstructions)[];
@@ -131,6 +134,7 @@ declare function store(req: any, res: any): Promise<void>;
 declare function signout(req: any, res: any): void;
 declare function signin(req: any, res: any): any;
 declare function signup(req: any, res: any): Promise<void>;
+declare function signinGoogle(req: any, res: any): Promise<void>;
 declare function remove(req: any, res: any): Promise<void>;
 declare function setup(middleware: any, _config: any, helpers?: {}): void;
 export {};

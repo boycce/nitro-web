@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.1 (2026-12-01)
+
+- add google sign in button for signin and signup ([0e0ced4](https://github.com/boycce/nitro-web/commit/0e0ced4))
+
 ## 0.4.0 (2026-12-01)
 
 - user invite emails name the app instead of a missing company ([5904785](https://github.com/boycce/nitro-web/commit/5904785))

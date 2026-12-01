@@ -26,38 +26,44 @@ declare namespace _default {
             let required_2: boolean;
             export { required_2 as required };
         }
-        namespace lastName {
+        namespace googleId {
             let type_4: string;
             export { type_4 as type };
+            let index_1: boolean;
+            export { index_1 as index };
+        }
+        namespace lastName {
+            let type_5: string;
+            export { type_5 as type };
             let required_3: boolean;
             export { required_3 as required };
         }
         namespace stripeCustomer {
-            let type_5: string;
-            export { type_5 as type };
-        }
-        namespace stripeSubscription {
             let type_6: string;
             export { type_6 as type };
         }
-        namespace stripeIntents {
+        namespace stripeSubscription {
             let type_7: string;
             export { type_7 as type };
         }
-        namespace usedFreeTrial {
+        namespace stripeIntents {
             let type_8: string;
             export { type_8 as type };
+        }
+        namespace usedFreeTrial {
+            let type_9: string;
+            export { type_9 as type };
             let _default_1: boolean;
             export { _default_1 as default };
         }
         namespace password {
-            let type_9: string;
-            export { type_9 as type };
+            let type_10: string;
+            export { type_10 as type };
             export let minLength: number;
         }
         namespace resetToken {
-            let type_10: string;
-            export { type_10 as type };
+            let type_11: string;
+            export { type_11 as type };
         }
     }
     let findBL: string[];
