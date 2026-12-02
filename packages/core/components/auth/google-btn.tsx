@@ -71,11 +71,15 @@ export function GoogleBtn({ children, className, data, separator, onSignin, onEr
     loadGoogle()
       .then(() => {
         const el = ref.current!
-        const width = Math.min(400, el.offsetWidth)
-        window.google!.accounts.id.renderButton(el, { size: 'large', width: width })
-        // Google's button is at most 400 by 40px, so stretch it to cover ours at any size
-        observer = new ResizeObserver(() => (el.style.transform = `scale(${el.offsetWidth / width}, ${el.offsetHeight / 40})`))
+        window.google!.accounts.id.renderButton(el, { size: 'large', width: Math.min(400, el.offsetWidth) })
+        // Google's button is 177 to 400px wide and 40px tall, so stretch it to cover ours, clipped to our button's edges
+        const btn = el.firstElementChild as HTMLElement
+        observer = new ResizeObserver(() => {
+          el.style.transform = `scale(${el.offsetWidth / btn.offsetWidth}, ${el.offsetHeight / btn.offsetHeight})`
+        })
         observer.observe(el)
+        // Rescale once Google's button has its size, in case it renders late
+        observer.observe(btn)
       })
       .catch((err: Error) => onError?.([{ title: 'error', detail: err.message }]))
     return () => observer?.disconnect()
@@ -86,7 +90,9 @@ export function GoogleBtn({ children, className, data, separator, onSignin, onEr
     <div className={className}>
       <div className="group relative">
         {children || <Button color="white" className="w-full group-hover:bg-muted" IconLeft={<GoogleIcon />}>Continue with Google</Button>}
-        <div ref={ref} className="absolute inset-0 flex items-center justify-center opacity-[0.01]" />
+        <div className="absolute inset-0 overflow-hidden">
+          <div ref={ref} className="absolute inset-0 flex items-center justify-center opacity-[0.01]" />
+        </div>
       </div>
       {separator && (
         <div className="flex items-center gap-3 mt-6 text-sm text-muted-foreground">
