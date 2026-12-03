@@ -43,6 +43,10 @@ export type TableProps<T> = {
   columnGap?: number
   columnPaddingX?: number
   checkboxSize?: number
+  /** Column shown as sorted when the query has no sortBy, the page must sort its rows by it too **/
+  defaultSortBy?: string
+  /** Custom sort icon, sort is '1' or '-1' **/
+  sortIcon?: (sort: string) => React.ReactNode
   // Class names
   className?: string
   scrollContainerClassName?: string
@@ -71,6 +75,8 @@ export function Table<T extends TableRow>({
   checkboxSize=16,
   columnGap=11,
   columnPaddingX=20,
+  defaultSortBy='createdAt',
+  sortIcon,
   generateCheckboxActions,
   headerHeightMin=40,
   rowContentHeightMax, 
@@ -152,7 +158,7 @@ export function Table<T extends TableRow>({
 
   const navigate = useNavigate()
   const query = useMemo(() => ({ ...queryObject(location.search) }), [location.search])
-  const sortBy = useMemo(() => query.sortBy || 'createdAt', [query.sortBy])
+  const sortBy = useMemo(() => query.sortBy || defaultSortBy, [query.sortBy, defaultSortBy])
   const sort = useMemo(() => !query.sort && query.sortBy == 'createdAt' ? '-1' : (query.sort || '1'), [query.sort])
 
   const onSort = useCallback((item: TableColumn) => {
@@ -241,10 +247,10 @@ export function Table<T extends TableRow>({
                               <span>{col.label}</span>
                               {
                                 (!col.disableSort && sortBy == col.sortByValue) 
-                                  ? (sort == '1' 
-                                      ? <ChevronDownIcon class='shrink-0 size-[16px]' /> 
-                                      : <ChevronUpIcon class='shrink-0 size-[16px]' />
-                                    )
+                                  ? sortIcon ? sortIcon(sort as string) : (sort == '1' 
+                                    ? <ChevronDownIcon class='shrink-0 size-[16px]' /> 
+                                    : <ChevronUpIcon class='shrink-0 size-[16px]' />
+                                  )
                                   : col.align == 'left' && <div class='size-[16px] shrink-0' /> // prevent layout shift on sort
                               }
                             </span>
