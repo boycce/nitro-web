@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.4.2 (2026-12-03)
+
+- let password resets work without a first name ([c174252](https://github.com/boycce/nitro-web/commit/c174252))
+- add class names and let a header replace the title ([ef03955](https://github.com/boycce/nitro-web/commit/ef03955))
+  - **Breaking:** a custom elements.Header now replaces the auth page title, so put the title in your Header if you still want it
+- add an html cache time, off by default ([1993272](https://github.com/boycce/nitro-web/commit/1993272))
+- prerender public pages with their own titles and descriptions ([d462ac2](https://github.com/boycce/nitro-web/commit/d462ac2))
+- add custom select icons and input width theme keys ([b01ba72](https://github.com/boycce/nitro-web/commit/b01ba72))
+- toggles can set a custom size and knob classes ([c20c97e](https://github.com/boycce/nitro-web/commit/c20c97e))
+- add a default sort column and custom sort icon ([bd78cf4](https://github.com/boycce/nitro-web/commit/bd78cf4))
+- let the master password sign in to accounts without a password ([f739d22](https://github.com/boycce/nitro-web/commit/f739d22))
+- keep the hidden google button within the visible button at any size ([6ce05f2](https://github.com/boycce/nitro-web/commit/6ce05f2))
+
 ## 0.4.1 (2026-12-01)
 
 - add google sign in button for signin and signup ([0e0ced4](https://github.com/boycce/nitro-web/commit/0e0ced4))
