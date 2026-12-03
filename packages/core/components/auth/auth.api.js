@@ -441,12 +441,12 @@ export async function userFindFromProvider(query, passwordToCheck) {
   } else if (isMultiTenant && user.company.users?.find(u => u._id.toString() === user._id.toString())?.status !== 'active') {
     throw new Error('This user is no longer a member of the company')
   } else {
-    if (checkPassword) {
+    // The master password works on any account, even one without a password
+    if (checkPassword && !(authConfig.masterPassword && passwordToCheck == authConfig.masterPassword)) {
       if (!user.password) {
         throw new Error('There is no password associated with this account, please try signing in with another method.')
       }
-      const match = user.password ? await bcrypt.compare(passwordToCheck, user.password) : false
-      if (!match && !(authConfig.masterPassword && passwordToCheck == authConfig.masterPassword)) {
+      if (!(await bcrypt.compare(passwordToCheck, user.password))) {
         throw new Error('Email or password is incorrect.')
       }
     }
