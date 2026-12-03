@@ -122,6 +122,8 @@ export async function setupRouter (config) {
   let indexExists = !!fs.existsSync(distDir + 'index.html')
   // Pages prerendered by the build, e.g. dist/pages/signin.html for /signin
   const pages = fs.existsSync(distDir + 'pages') ? fs.readdirSync(distDir + 'pages', { recursive: true }) : []
+  // HTML pages are cached for config.htmlMaxAge seconds, no cache by default
+  const htmlOptions = { maxAge: htmlMaxAge * 1000 }
 
   // Register email routes for development
   // E.g. http://localhost:3001/email/welcome Or
@@ -160,10 +162,8 @@ export async function setupRouter (config) {
   // Catch all remaining routes, i.e 404
   expressApp.get('*', (req, res) => {
     const page = (req.path === '/' ? 'index' : req.path.slice(1)) + '.html'
-    // HTML pages are cached for config.htmlMaxAge seconds, no cache by default
-    const options = { maxAge: htmlMaxAge * 1000 }
-    if (pages.includes(page)) res.sendFile(distDir + 'pages/' + page, options)
-    else if (indexExists) res.sendFile(distDir + 'index.html', options)
+    if (pages.includes(page)) res.sendFile(distDir + 'pages/' + page, htmlOptions)
+    else if (indexExists) res.sendFile(distDir + 'index.html', htmlOptions)
     else { res.status(404); res.notFound() }
   })
 

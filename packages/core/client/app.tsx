@@ -68,8 +68,12 @@ async function mountApp(config: Config, storeContainer: StoreContainer, layouts:
   const data = await settings.beforeApp(config)
   Object.assign(preloadedStoreData, data)
 
-  const root = ReactDOM.createRoot(document.getElementById('app') as HTMLElement)
-  root.render(<App settings={settings} config={config} storeContainer={storeContainer} />)
+  // Prerendered pages are hydrated, so React reuses the page instead of drawing it again
+  const el = document.getElementById('app') as HTMLElement
+  const hydrated = !!window.__staticRouterHydrationData
+  const app = <App settings={settings} config={config} storeContainer={storeContainer} hydrated={hydrated} />
+  if (hydrated) ReactDOM.hydrateRoot(el, app)
+  else ReactDOM.createRoot(el).render(app)
 }
 
 export function getSettings(config: Config, layouts: React.FC<LayoutProps>[]): Settings {
@@ -92,8 +96,15 @@ export function updateJwt(token?: string | null) {
   else delete axios().defaults.headers.Authorization
 }
 
-function App({ settings, config, storeContainer }: { settings: Settings, config: Config, storeContainer: StoreContainer }): ReactNode {
+type AppProps = { settings: Settings, config: Config, storeContainer: StoreContainer, hydrated: boolean }
+
+function App({ settings, config, storeContainer, hydrated }: AppProps): ReactNode {
   const router = useMemo(() => getRouter({ settings, config }), [])
+
+  useEffect(() => {
+    // Hydrated pages skip their loaders on load, so run the route middleware now, e.g. isGuest
+    if (hydrated) router?.revalidate()
+  }, [])
 
   useEffect(() => {
     /**

@@ -1,6 +1,6 @@
 import fs from 'fs'
 import path from 'path'
-import { renderToStaticMarkup } from 'react-dom/server'
+import { renderToString } from 'react-dom/server'
 import { createStaticHandler, createStaticRouter, StaticRouterProvider } from 'react-router-dom/server'
 import { getDirectories } from 'nitro-web/util'
 import { Config } from 'nitro-web/types'
@@ -17,6 +17,7 @@ export async function prerender(config: Config, storeContainer: StoreContainer, 
   if (!app.test(index)) throw new Error('Prerender: no empty app div found in index.html')
   // index.html's title is the fallback for pages without one, kept in data-default for the browser
   const titleTag = /<title>(.*?)<\/title>/
+  const descTag = /<meta[^>]*name="?description"?[^>]*>/
   const fallbackTitle = index.match(titleTag)?.[1] || ''
 
   const settings = getSettings(config, layouts)
@@ -28,17 +29,21 @@ export async function prerender(config: Config, storeContainer: StoreContainer, 
   for (const { path: url, handle } of pages) {
     const context = await handler.query(new Request('http://localhost' + url))
     if (context instanceof Response) throw new Error(`Prerender: ${url} redirected, only public pages can be prerendered`)
-    const body = renderToStaticMarkup(
+    const body = renderToString(
       <storeContainer.Provider>
         <StaticRouterProvider router={createStaticRouter(handler.dataRoutes, context)} context={context} hydrate={false} />
       </storeContainer.Provider>
     )
+    // Route data lets the browser hydrate this page as is, without redrawing it
+    const data = JSON.stringify({ loaderData: context.loaderData }).replace(/</g, '\\u003c')
+    const script = `<script>window.__staticRouterHydrationData = ${data}</script>`
     const { title, description } = handle.meta || {}
-    const meta = description ? `<meta name="description" content="${escape(description)}">` : ''
+    const titleHtml = `<title data-default="${fallbackTitle.replace(/"/g, '&quot;')}">${title ? escape(title) : fallbackTitle}</title>`
+    const descHtml = description ? `<meta name="description" content="${escape(description)}">` : ''
     const html = index
-      .replace(/<meta[^>]*name="?description"?[^>]*>/, '')
-      .replace(titleTag, () => `<title data-default="${fallbackTitle.replace(/"/g, '&quot;')}">${title ? escape(title) : fallbackTitle}</title>${meta}`)
-      .replace(app, () => `<div id="app">${body}</div>`)
+      .replace(descTag, '')
+      .replace(titleTag, () => titleHtml + descHtml)
+      .replace(app, () => `<div id="app">${body}</div>${script}`)
     const file = distDir + 'pages/' + (url === '/' ? 'index' : url.slice(1)) + '.html'
     fs.mkdirSync(path.dirname(file), { recursive: true })
     fs.writeFileSync(file, html)
