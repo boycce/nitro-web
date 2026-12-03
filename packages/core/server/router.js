@@ -37,7 +37,7 @@ const _dirname = dirname(fileURLToPath(import.meta.url)) + '/'
 /** @returns {Promise<{ server: import('http').Server, expressApp: import('express').Application }>} */
 export async function setupRouter (config) {
   configLocal = config
-  const { env, middleware: configMiddleware, version } = config
+  const { env, middleware: configMiddleware, version, htmlMaxAge = 0 } = config
   const { componentsDir, distDir, emailTemplateDir } = util.getDirectories(path, config.pwd)
   const expressApp = express()
   const server = http.createServer(expressApp)
@@ -160,8 +160,10 @@ export async function setupRouter (config) {
   // Catch all remaining routes, i.e 404
   expressApp.get('*', (req, res) => {
     const page = (req.path === '/' ? 'index' : req.path.slice(1)) + '.html'
-    if (pages.includes(page)) res.sendFile(distDir + 'pages/' + page)
-    else if (indexExists) res.sendFile(distDir + 'index.html')
+    // HTML pages are cached for config.htmlMaxAge seconds, no cache by default
+    const options = { maxAge: htmlMaxAge * 1000 }
+    if (pages.includes(page)) res.sendFile(distDir + 'pages/' + page, options)
+    else if (indexExists) res.sendFile(distDir + 'index.html', options)
     else { res.status(404); res.notFound() }
   })
 
