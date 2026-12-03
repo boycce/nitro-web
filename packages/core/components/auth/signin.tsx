@@ -1,19 +1,20 @@
 import { 
   Topbar, Field, Button, FormError, request, queryObject, injectedConfig, updateJwt, onChange, 
-  getSignoutStore, getInitialStore, GoogleBtn,
+  getSignoutStore, getInitialStore, GoogleBtn, twMerge,
 } from 'nitro-web'
-import { Config, Errors } from 'nitro-web/types'
+import { AuthClassNames, Config, Errors } from 'nitro-web/types'
 import { Fragment } from 'react'
 
 type signinProps = {
   className?: string,
+  classNames?: AuthClassNames,
   elements?: { Button?: typeof Button, Header?: React.ReactNode },
   redirectTo?: string,
   hideSignup?: boolean,
   config: Pick<Config, 'getSignoutStore'>
 }
 
-export function Signin({ className, elements, redirectTo, hideSignup, config }: signinProps) {
+export function Signin({ className, classNames, elements, redirectTo, hideSignup, config }: signinProps) {
   const navigate = useNavigate()
   const location = useLocation()
   const isSignout = location.pathname == '/signout'
@@ -46,7 +47,8 @@ export function Signin({ className, elements, redirectTo, hideSignup, config }: 
       Promise.resolve()
         .then(() => setIsLoading(false))
         .then(() => updateJwt())
-        .then(() => navigate({ pathname: '/signin', search: location.search }, { replace: true }))
+        // Wait for setStore, so route middleware like isGuest sees the signed out user
+        .then(() => setTimeout(() => navigate({ pathname: '/signin', search: location.search }, { replace: true }), 10))
         .catch(err => (console.error(err), setIsLoading(false)))
     }
   }, [isSignout])
@@ -73,8 +75,7 @@ export function Signin({ className, elements, redirectTo, hideSignup, config }: 
 
   return (
     <div className={className}>
-      {!!Elements.Header && Elements.Header}
-      <Topbar title={<Fragment>Sign in to your Account</Fragment>} />
+      {Elements.Header || <Topbar title={<Fragment>Sign in to your Account</Fragment>} />}
 
       <GoogleBtn className="mb-6" separator onSignin={signedIn} onError={(errors) => setState((s) => ({ ...s, errors: errors }))} />
 
@@ -87,14 +88,17 @@ export function Signin({ className, elements, redirectTo, hideSignup, config }: 
         <div>
           <div class="flex justify-between"> 
             <label for="password">Password</label>
-            <Link to="/reset" class="label underline2">Forgot?</Link>
+            <Link to="/reset" class={twMerge('label underline2', classNames?.link)}>Forgot?</Link>
           </div>
           <Field name="password" type="password" state={state} onChange={(e) => onChange(e, setState)}/>
         </div>
         
-        <div class="mb-14">
+        <div class={twMerge('mb-14', classNames?.note)}>
           {!hideSignup && (
-            <Fragment>Don&apos;t have an account? You can <Link to="/signup" class="underline2 is-active">sign up here</Link>.</Fragment>
+            <Fragment>
+              Don&apos;t have an account? You can{' '}
+              <Link to="/signup" class={twMerge('underline2 is-active', classNames?.link)}>sign up here</Link>.
+            </Fragment>
           )}
           <FormError state={state} className="pt-2" />
         </div>

@@ -1,17 +1,18 @@
 import {
-  Button, Field, FormError, Topbar, request, injectedConfig, onChange, getSignoutStore, getInitialStore, GoogleBtn,
+  Button, Field, FormError, Topbar, request, injectedConfig, onChange, getSignoutStore, getInitialStore, GoogleBtn, twMerge,
 } from 'nitro-web'
-import { Config, Errors } from 'nitro-web/types'
+import { AuthClassNames, Config, Errors } from 'nitro-web/types'
 import { Fragment } from 'react'
 
 type signupProps = {
   className?: string,
+  classNames?: AuthClassNames,
   elements?: { Button?: typeof Button, Header?: React.ReactNode },
   redirectTo?: string,
   config: Pick<Config, 'getSignoutStore'>
 }
 
-export function Signup({ className, elements, redirectTo, config }: signupProps) {
+export function Signup({ className, classNames, elements, redirectTo, config }: signupProps) {
   const navigate = useNavigate()
   const [isLoading, setIsLoading] = useState(false)
   const [, setStore] = useTracked()
@@ -46,8 +47,7 @@ export function Signup({ className, elements, redirectTo, config }: signupProps)
 
   return (
     <div className={className}>
-      {!!Elements.Header && Elements.Header}
-      <Topbar title={<Fragment>Start your 21 day Free Trial</Fragment>} />
+      {Elements.Header || <Topbar title={<Fragment>Start your 21 day Free Trial</Fragment>} />}
 
       <GoogleBtn
         className="mb-6" separator data={{ company: state.company }}
@@ -55,7 +55,7 @@ export function Signup({ className, elements, redirectTo, config }: signupProps)
       />
 
       <form onSubmit={onSubmit} class="mb-0">
-        <div class="grid grid-cols-2 gap-6">  
+        <div class={twMerge('grid grid-cols-2 gap-6', classNames?.names)}>  
           <div>
             <label for="name">Your Name</label>
             <Field name="name" placeholder="E.g. Bruce Wayne" state={state} 
@@ -80,8 +80,8 @@ export function Signup({ className, elements, redirectTo, config }: signupProps)
           <Field name="password" type="password" state={state} onChange={(e) => onChange(e, setState)}/>
         </div>
         
-        <div class="mb-14">
-          Already have an account? You can <Link to="/signin" class="underline2 is-active">sign in here</Link>.
+        <div class={twMerge('mb-14', classNames?.note)}>
+          Already have an account? You can <Link to="/signin" class={twMerge('underline2 is-active', classNames?.link)}>sign in here</Link>.
           <FormError state={state} className="pt-2" />
         </div>
 

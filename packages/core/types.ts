@@ -46,6 +46,8 @@ export type SharedCollection<T> = {
   lastFetched?: number
 }
 
+/** Class names for parts of the auth pages: the name fields grid, the text above the button, and the links **/
+export type AuthClassNames = { names?: string, note?: string, link?: string }
 export type Error = { title: string, detail: string }
 export type Errors = Error[]
 

@@ -1,17 +1,18 @@
 import { Topbar, Field, FormError, Button, request, onChange, getResponseErrors, getSignoutStore, getInitialStore } from 'nitro-web'
-import { Config, Errors } from 'nitro-web/types'
+import { AuthClassNames, Config, Errors } from 'nitro-web/types'
 import { twMerge } from 'nitro-web/util'
 import { Fragment, useEffect, useRef } from 'react'
 import { CheckIcon } from 'lucide-react'
 
 type InviteConfirmProps = {
   className?: string,
+  classNames?: AuthClassNames,
   elements?: { Button?: typeof Button, Header?: React.ReactNode },
   redirectTo?: string,
   config: Pick<Config, 'getSignoutStore'>
 }
 
-export function InviteConfirm({ className, elements, redirectTo, config }: InviteConfirmProps) {
+export function InviteConfirm({ className, classNames, elements, redirectTo, config }: InviteConfirmProps) {
   const navigate = useNavigate()
   const params = useParams()
   const [{ user }, setStore] = useTracked()
@@ -124,11 +125,10 @@ export function InviteConfirm({ className, elements, redirectTo, config }: Invit
 
   return (
     <div className={className}>
-      {!!Elements.Header && Elements.Header}
-      <Topbar title={<Fragment>Accept Invitation</Fragment>} />
+      {Elements.Header || <Topbar title={<Fragment>Accept Invitation</Fragment>} />}
 
       <form onSubmit={(e) => submit(state, e)} class="mb-0">
-        <div class="grid grid-cols-2 gap-6">  
+        <div class={twMerge('grid grid-cols-2 gap-6', classNames?.names)}>  
           <div>
             <label for="firstName">First Name</label>
             <Field name="firstName" type="text" state={state} onChange={(e) => onChange(e, setState)} placeholder="Your first name..." 
@@ -153,7 +153,7 @@ export function InviteConfirm({ className, elements, redirectTo, config }: Invit
           <Field name="password2" type="password" state={state} onChange={(e) => onChange(e, setState)} />
         </div>
 
-        <div class="mb-14">
+        <div class={twMerge('mb-14', classNames?.note)}>
           <FormError state={state} className="pt-2" fields={['firstName', 'lastName', 'password', 'password2']} />
         </div>
 

@@ -1,9 +1,10 @@
-import { Topbar, Field, FormError, Button, request, onChange, getSignoutStore, getInitialStore } from 'nitro-web'
-import { Config, Errors } from 'nitro-web/types'
+import { Topbar, Field, FormError, Button, request, onChange, getSignoutStore, getInitialStore, twMerge } from 'nitro-web'
+import { AuthClassNames, Config, Errors } from 'nitro-web/types'
 import { Fragment } from 'react'
 
 type resetInstructionsProps = {
   className?: string,
+  classNames?: AuthClassNames,
   elements?: { Button?: typeof Button, Header?: React.ReactNode },
   redirectTo?: string,
 }
@@ -12,7 +13,7 @@ type resetPasswordProps = resetInstructionsProps & {
   config: Pick<Config, 'getSignoutStore'>
 }
 
-export function ResetInstructions({ className, elements, redirectTo }: resetInstructionsProps) {
+export function ResetInstructions({ className, classNames, elements, redirectTo }: resetInstructionsProps) {
   const navigate = useNavigate()
   const [isLoading, setIsLoading] = useState(false)
   const [, setStore] = useTracked()
@@ -36,8 +37,7 @@ export function ResetInstructions({ className, elements, redirectTo }: resetInst
 
   return (
     <div className={className}>
-      {!!Elements.Header && Elements.Header}
-      <Topbar title={<Fragment>Reset your Password</Fragment>} />
+      {Elements.Header || <Topbar title={<Fragment>Reset your Password</Fragment>} />}
 
       <form onSubmit={onSubmit} class="mb-0">
         <div>
@@ -45,8 +45,8 @@ export function ResetInstructions({ className, elements, redirectTo }: resetInst
           <Field name="email" type="email" state={state} onChange={(e) => onChange(e, setState)} placeholder="Your email address..." />
         </div>
         
-        <div class="mb-14">
-          Remembered your password? You can <Link to="/signin" class="underline2 is-active">sign in here</Link>.
+        <div class={twMerge('mb-14', classNames?.note)}>
+          Remembered your password? You can <Link to="/signin" class={twMerge('underline2 is-active', classNames?.link)}>sign in here</Link>.
           <FormError state={state} className="pt-2" />
         </div>
 
@@ -56,7 +56,7 @@ export function ResetInstructions({ className, elements, redirectTo }: resetInst
   )
 }
 
-export function ResetPassword({ className, elements, redirectTo, config }: resetPasswordProps) {
+export function ResetPassword({ className, classNames, elements, redirectTo, config }: resetPasswordProps) {
   const navigate = useNavigate()
   const params = useParams()
   const getSignoutStoreFn = config.getSignoutStore || getSignoutStore
@@ -86,8 +86,7 @@ export function ResetPassword({ className, elements, redirectTo, config }: reset
 
   return (
     <div className={className}>
-      {!!Elements.Header && Elements.Header}
-      <Topbar title={<Fragment>Reset your Password</Fragment>} />
+      {Elements.Header || <Topbar title={<Fragment>Reset your Password</Fragment>} />}
 
       <form onSubmit={onSubmit} class="mb-0">
         <div>
@@ -99,8 +98,8 @@ export function ResetPassword({ className, elements, redirectTo, config }: reset
           <Field name="password2" type="password" state={state} onChange={(e) => onChange(e, setState)} />
         </div>
 
-        <div class="mb-14">
-          Remembered your password? You can <Link to="/signin" class="underline2 is-active">sign in here</Link>.
+        <div class={twMerge('mb-14', classNames?.note)}>
+          Remembered your password? You can <Link to="/signin" class={twMerge('underline2 is-active', classNames?.link)}>sign in here</Link>.
           <FormError state={state} className="pt-2" />
         </div>
 
