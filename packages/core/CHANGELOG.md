@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.3 (2026-12-03)
+
+- hydrate prerendered pages instead of redrawing them ([1d96341](https://github.com/boycce/nitro-web/commit/1d96341))
+
 ## 0.4.2 (2026-12-03)
 
 - let password resets work without a first name ([c174252](https://github.com/boycce/nitro-web/commit/c174252))
