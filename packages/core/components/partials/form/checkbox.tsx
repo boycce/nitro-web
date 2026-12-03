@@ -2,7 +2,7 @@
 import { twMerge, deepFind, getErrorFromState } from 'nitro-web/util'
 import { Errors, type Error } from 'nitro-web/types'
 
-type CheckboxProps = React.InputHTMLAttributes<HTMLInputElement> & {  
+export type CheckboxProps = React.InputHTMLAttributes<HTMLInputElement> & {  
   /** field name or path on state (used to match errors), e.g. 'date', 'company.email' */
   name: string
   /** name is applied if id is not provided. Used for radios */
@@ -16,6 +16,10 @@ type CheckboxProps = React.InputHTMLAttributes<HTMLInputElement> & {
   checkboxClassName?: string
   svgClassName?: string
   labelClassName?: string
+  /** toggle only: [width, height, knob] in px, e.g. [50, 25, 17] */
+  toggleSize?: [number, number, number]
+  /** toggle only: classes for the knob */
+  knobClassName?: string
   hitboxPadding?: number
   onClick?: (e: React.MouseEvent<HTMLLabelElement>) => void
   /** title used to find related error messages */
@@ -32,6 +36,8 @@ export function Checkbox({
   checkboxClassName, 
   svgClassName, 
   labelClassName, 
+  toggleSize,
+  knobClassName,
   hitboxPadding, 
   errorTitle, 
   onClick, // this gets called twice...
@@ -54,8 +60,8 @@ export function Checkbox({
   const BORDER = 2
   const checkboxSize = size ?? 14
   const toggleHeight = size ?? 18
-  const toggleWidth = toggleHeight * 2 - BORDER * 2
-  const toggleAfterSize = toggleHeight - BORDER * 2
+  const [toggleW, toggleH, knob] = toggleSize ?? [toggleHeight * 2 - BORDER * 2, toggleHeight, toggleHeight - BORDER * 2]
+  const gap = (toggleH - knob) / 2
 
   return (
     <div className={'mt-2.5 mb-6 ' + twMerge(`mt-input-before mb-input-after text-sm nitro-checkbox ${className}`)}>
@@ -128,7 +134,7 @@ export function Checkbox({
                       checked={value}
                     />
                     <div
-                      style={{ width: toggleWidth, height: toggleHeight }}
+                      style={{ width: toggleW, height: toggleH }}
                       className={
                         twMerge(
                           'block bg-border rounded-full transition-colors peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 p-2 ' +
@@ -139,10 +145,13 @@ export function Checkbox({
                       }
                     >
                       <span
-                        style={{ width: toggleAfterSize, height: toggleAfterSize }}
-                        className={
-                          'absolute top-[2px] start-[2px] bg-white border-input-border border rounded-full transition-all group-has-[:checked]:border-white group-has-[:checked]:translate-x-full '
-                        }
+                        style={{
+                          width: knob, height: knob, top: gap, insetInlineStart: gap, '--knob-x': `${toggleW - knob - gap * 2}px`,
+                        } as React.CSSProperties}
+                        className={twMerge(
+                          'absolute bg-white border-input-border border rounded-full transition-all group-has-[:checked]:border-white ' +
+                          'group-has-[:checked]:translate-x-[var(--knob-x)] ' + (knobClassName || '')
+                        )}
                       />
                     </div>
                   </>

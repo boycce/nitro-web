@@ -48,7 +48,7 @@ export { Table, type TableColumn, type TableProps, type TableRow, type TableRowT
 export { LoadingWithDots, LoadingOverlay } from '../components/partials/element/loading'
 
 // Component Form Elements
-export { Checkbox } from '../components/partials/form/checkbox'
+export { Checkbox, type CheckboxProps } from '../components/partials/form/checkbox'
 export { Drop } from '../components/partials/form/drop'
 export { DropHandler } from '../components/partials/form/drop-handler'
 export { FormError } from '../components/partials/form/form-error'
