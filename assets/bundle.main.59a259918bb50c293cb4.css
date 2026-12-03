@@ -462,7 +462,7 @@
 /* Note: there seems to be a bug with postcss-import not reloading after saving an imported file that previously had an error.
   So we need to restart the dev server. */
 
-.-translate-x-1\/2, .-translate-y-1\/2, .translate-x-0, .translate-x-\[-100\%\], .translate-x-\[0px\], .translate-y-0, .translate-y-\[0\.5rem\], .scale-\[0\.97\], .scale-\[1\], .transform, .group-has-\[\:checked\]\:translate-x-full, .sm\:translate-x-0, .sm\:translate-x-1, .sm\:translate-x-\[-0\.5rem\], .sm\:translate-y-0, .sm\:translate-y-1, .sm\:translate-y-\[-0\.5rem\], .lg\:translate-x-0 {
+.-translate-x-1\/2, .-translate-y-1\/2, .translate-x-0, .translate-x-\[-100\%\], .translate-x-\[0px\], .translate-y-0, .translate-y-\[0\.5rem\], .scale-\[0\.97\], .scale-\[1\], .transform, .group-has-\[\:checked\]\:translate-x-\[var\(--knob-x\)\], .sm\:translate-x-0, .sm\:translate-x-1, .sm\:translate-x-\[-0\.5rem\], .sm\:translate-y-0, .sm\:translate-y-1, .sm\:translate-y-\[-0\.5rem\], .lg\:translate-x-0 {
   --tw-translate-x: 0;
   --tw-translate-y: 0;
   --tw-rotate: 0;
@@ -1246,20 +1246,12 @@ video {
   right: 100%;
 }
 
-.start-\[2px\] {
-  inset-inline-start: 2px;
-}
-
 .top-0 {
   top: 0px;
 }
 
 .top-1\/2 {
   top: 50%;
-}
-
-.top-\[2px\] {
-  top: 2px;
 }
 
 .top-\[50\%\] {
@@ -4548,8 +4540,8 @@ video {
   outline-color: #4c50f9;
 }
 
-  .group:has(:checked) .group-has-\[\:checked\]\:translate-x-full {
-  --tw-translate-x: 100%;
+  .group:has(:checked) .group-has-\[\:checked\]\:translate-x-\[var\(--knob-x\)\] {
+  --tw-translate-x: var(--knob-x);
   -webkit-transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
           transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
 }
