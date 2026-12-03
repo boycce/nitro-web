@@ -734,7 +734,8 @@ export async function tokenConfirmForMultiTenant(req) {
 export async function tokenSend({ type, id, payload, beforeUpdate, beforeSendEmail, baseUrl, isResend }) {
   if (!id) throw { title: 'error', detail: `${type === 'companyInvite' ? 'Company id is required' : 'User id is required'}` }
   if (!payload?.email || !isEmail(payload.email)) throw { title: 'email', detail: 'A valid email address is required' }
-  if (!isResend && !payload?.firstName) throw { title: 'firstName', detail: 'First name is required' }
+  // Only invites need a name, password resets work for users who signed up without one
+  if (!isResend && type !== 'reset' && !payload?.firstName) throw { title: 'firstName', detail: 'First name is required' }
 
   delete payload._id
   delete payload.inviteToken
