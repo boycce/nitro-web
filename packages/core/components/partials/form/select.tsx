@@ -56,8 +56,8 @@ export type SelectProps<IsMulti extends boolean = false> = {
   containerId?: string
   /** The minimum width of the dropdown menu **/
   minMenuWidth?: number
-  /** The prefix to add to the input **/
-  prefix?: string
+  /** The prefix to add to the input, e.g. text or an icon **/
+  prefix?: React.ReactNode
   /** Whether multiple values can be selected **/
   isMulti?: IsMulti
   /** The onChange handler (option should really ref options using ts generics) **/
@@ -89,6 +89,10 @@ export type SelectProps<IsMulti extends boolean = false> = {
   hideEmptyMenu?: boolean
   /** Hide the right dropdown icon + its padding (text-field look) **/
   hideDropdownIcon?: boolean
+  /** Custom icon in place of the dropdown arrow **/
+  dropdownIcon?: React.ReactNode
+  /** Custom icon in place of the tick on the selected option **/
+  selectedIcon?: React.ReactNode
   /** Multi-select only: max lines of chips to show in the control, extras are hidden behind a "+N" counter (default 2) **/
   maxLines?: number
   /** All other props are passed to react-select **/
@@ -102,7 +106,7 @@ export const Select = memo(SelectBase, (prev, next) => {
 function SelectBase<IsMulti extends boolean = false>({
   id, containerId, minMenuWidth, name, prefix='', onChange, onSearch, options, selectedOption, clearSearch, state, mode,
   errorTitle, classNames: classNamesProp, showSearchIcon, className, minLenForSearch = 0, hideEmptyMenu = true,
-  hideDropdownIcon, maxLines,
+  hideDropdownIcon, dropdownIcon, selectedIcon, maxLines,
   ...props
 }: SelectProps<IsMulti>) {
   let value: unknown|unknown[]
@@ -200,7 +204,10 @@ function SelectBase<IsMulti extends boolean = false>({
          *   menuIsOpen={false}
          */
         {...props}
-        _nitro={{ prefix: prefix, mode: mode, showSearchIcon: showSearchIcon ?? isTextInput, maxLines: maxLines }}
+        _nitro={{
+          prefix: prefix, mode: mode, showSearchIcon: showSearchIcon ?? isTextInput, maxLines: maxLines, dropdownIcon: dropdownIcon,
+          selectedIcon: selectedIcon,
+        }}
         key={isTextInput ? name : value as string}
         unstyled={true}
         inputId={id || name}
@@ -359,7 +366,7 @@ function ComboboxInput(props: InputProps) {
 
 function Control({ children, ...props }: ControlProps) {
   // const selectedOption = props.getValue()[0]
-  const _nitro = (props.selectProps as { _nitro?: { prefix?: string, mode?: 'combobox' } })?._nitro
+  const _nitro = (props.selectProps as { _nitro?: { prefix?: React.ReactNode, mode?: 'combobox' } })?._nitro
   return (
     <components.Control {...props}>
       {_nitro?.prefix
@@ -485,25 +492,27 @@ function SingleValue({ children, ...props }: SingleValueProps) {
 
 function Option(props: OptionProps) {
   const data = props.data as SelectOption
-  // const _nitro = (props.selectProps as { _nitro?: { mode?: 'combobox' } })?._nitro
+  const _nitro = (props.selectProps as { _nitro?: { selectedIcon?: React.ReactNode } })?._nitro
   // @ts-expect-error
   const flagClassName = props.getClassNames('flag')
   return (
     <components.Option className={data.className} {...props}>
       <span class="flex-auto min-w-0">{data.flag && <span className={flagClassName}>{data.flag}</span>}{data.IconLeft}{props.label}</span>
-      {props.isSelected && <CheckCircleIcon className="flex-shrink-0 size-[22px] text-primary-text -my-1 -mx-0.5" />}
+      {props.isSelected && (
+        _nitro?.selectedIcon || <CheckCircleIcon className="flex-shrink-0 size-[22px] text-primary-text -my-1 -mx-0.5" />
+      )}
     </components.Option>
   )
 }
 
 const DropdownIndicator = (props: DropdownIndicatorProps) => {
-  const _nitro = (props.selectProps as { _nitro?: { showSearchIcon?: boolean } })?._nitro
+  const _nitro = (props.selectProps as { _nitro?: { showSearchIcon?: boolean, dropdownIcon?: React.ReactNode } })?._nitro
   const isSearch = _nitro?.showSearchIcon
   const Icon = isSearch ? SearchIcon : ChevronsUpDownIcon
   return (
     <components.DropdownIndicator {...props}>
-      <Icon size={isSearch ? 13 : 15} strokeWidth={isSearch ? 2.4 : undefined} 
-        className="text-[#b6b8be] text-input-icon -my-0.5 -mx-[1px]" />
+      {_nitro?.dropdownIcon || <Icon size={isSearch ? 13 : 15} strokeWidth={isSearch ? 2.4 : undefined} 
+        className="text-[#b6b8be] text-input-icon -my-0.5 -mx-[1px]" />}
     </components.DropdownIndicator>
   )
 }
@@ -541,8 +550,8 @@ const selectClassNames = {
   // Based off https://www.jussivirtanen.fi/writing/styling-react-select-with-tailwind
   // Input container
   control: {
-    base: 'rounded-md bg-input-bg hover:cursor-pointer text-input-base outline outline-1 -outline-offset-1 '
-      + '!min-h-0 outline-input-border',
+    base: 'rounded-md bg-input-bg hover:cursor-pointer text-input-base outline (outline-1 outline-input-w) '
+      + '(-outline-offset-1 -outline-offset-input-w) !min-h-0 outline-input-border',
     focus: 'outline-2 -outline-offset-2 outline-input-border-focus',
     error: 'outline-danger',
     disabled: 'cursor-not-allowed bg-input-disabled-bg',

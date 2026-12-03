@@ -31,6 +31,8 @@ export type DropdownProps = {
   /** force open the menu */
   menuIsOpen?: boolean
   menuToggles?: boolean
+  /** Custom icon in place of the tick on the selected option **/
+  selectedIcon?: React.ReactNode
   /** The minimum width of the menu **/
   minWidth?: number | string
   maxHeight?: number | string
@@ -52,6 +54,7 @@ export const Dropdown = forwardRef(function Dropdown({
   menuContent, 
   menuIsOpen, 
   menuToggles=true,
+  selectedIcon,
   minWidth,
   maxHeight,
   toggleCallback,
@@ -223,7 +226,7 @@ export const Dropdown = forwardRef(function Dropdown({
                 { !!option.iconLeft && option.iconLeft }
                 <span class="flex-auto">{option.label}</span>
                 { !!option.icon && option.icon }
-                { option.isSelected && <CheckCircleIcon className="size-[22px] text-primary-text -my-1 -mx-0.5" /> }
+                { option.isSelected && (selectedIcon || <CheckCircleIcon className="size-[22px] text-primary-text -my-1 -mx-0.5" />) }
               </li>
             )
           })

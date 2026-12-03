@@ -2149,6 +2149,9 @@ const customTailwindMerge = createTailwindMerge(() => {
       ...newSpacingSizes(['input-x', 'input-x-icon', 'input-y', 'input-before', 'input-after', 'input-icon']),
       'shadow': [...(config.classGroups.shadow || []), 'shadow-dropdown-ul'],
       'font-size': [...(config.classGroups['font-size'] || []), 'text-button-base', 'text-input-base'],
+      'outline-w': [...(config.classGroups['outline-w'] || []), 'outline-input-w'],
+      'outline-offset': [...(config.classGroups['outline-offset'] || []), 'outline-offset-input-w'],
+      'stroke-w': [...(config.classGroups['stroke-w'] || []), 'stroke-input-icon-w'],
     },
   }
 })

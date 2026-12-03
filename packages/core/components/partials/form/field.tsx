@@ -182,7 +182,7 @@ function getInputClasses({ error, Icon, iconPos, type }: { error?: Error, Icon?:
   const px = 'px-[12px]'
   const py = 'py-[9px] py-input-y'
   return (
-    'block col-start-1 row-start-1 w-full rounded-md bg-input-bg disabled:cursor-not-allowed disabled:bg-input-disabled-bg text-input-base outline outline-1 -outline-offset-1 ' +
+    'block col-start-1 row-start-1 w-full rounded-md bg-input-bg disabled:cursor-not-allowed disabled:bg-input-disabled-bg text-input-base outline (outline-1 outline-input-w) (-outline-offset-1 -outline-offset-input-w) ' +
     'placeholder:text-input-placeholder focus:outline focus:outline-2 focus:-outline-offset-2 (' +
       `${py} ${px} ` +
       (iconPos == 'right' && Icon ? 'pr-[32px] pr-input-x-icon pl-input-x ' : '') +
@@ -209,7 +209,7 @@ function IconWrapper({ icon, iconPos, ...props }: IconWrapperProps) {
     <div
       {...props}
       className={
-        'z-[0] col-start-1 row-start-1 self-center text-[#c6c8ce] text-input-icon select-none [&>svg]:size-full ' +
+        'z-[0] col-start-1 row-start-1 self-center text-[#c6c8ce] text-input-icon select-none [&>svg]:size-full [&>svg]:stroke-input-icon-w ' +
         (iconPos == 'right' ? 'justify-self-end mr-[12px] mr-input-x ' : 'justify-self-start ml-[12px] ml-input-x ') + 
         props.className || ''
       }
