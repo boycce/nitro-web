@@ -13,6 +13,7 @@ const config = {
   emailTestMode: process.env.emailTestMode,
   emailRedirectTo: process.env.emailRedirectTo, // every email goes here instead, leave unset in production
   homepage: _require(pwd + 'package.json').homepage,
+  // htmlMaxAge: 3600, // cache html pages for an hour, off by default
   mailgunDomain: process.env.mailgunDomain,
   mailgunKey: process.env.mailgunKey,
   mailtrapKey: process.env.mailtrapKey,
@@ -22,6 +23,7 @@ const config = {
   publicPath: process.env.publicPath,
   port: port || 3000,
   portServer: process.env.portServer || port || 3001,
+  // prerender: true, // production builds render the routes with meta.prerender to static html
   pwd: pwd, // change to rootDir
   stripeSecretKey: process.env.stripeSecretKey,
   stripeWebhookSecret: process.env.stripeWebhookSecret,

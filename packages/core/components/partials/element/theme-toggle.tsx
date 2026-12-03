@@ -7,12 +7,13 @@ export type ThemePref = Theme | 'system'
 
 // Saved preference (namespaced per app, since dev shares localhost), else the config default (env), else light
 function getPref(): ThemePref {
-  return (localStorage.getItem(injectedConfig.themeName) || injectedConfig.theme || 'light') as ThemePref
+  // Optional chaining so the prerender can run in Node
+  return (globalThis.localStorage?.getItem(injectedConfig.themeName) || injectedConfig.theme || 'light') as ThemePref
 }
 
 // Resolves 'system' to the OS preference
 function resolvePref(pref: ThemePref): Theme {
-  if (pref == 'system') return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+  if (pref == 'system') return globalThis.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
   return pref == 'dark' ? 'dark' : 'light'
 }
 

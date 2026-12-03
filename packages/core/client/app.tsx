@@ -8,11 +8,11 @@ import { injectedConfig, preloadedStoreData, exposedStoreData } from './index'
 import { Config, Store } from 'nitro-web/types'
 import { applyTheme } from '../components/partials/element/theme-toggle'
 
-type StoreContainer = { 
+export type StoreContainer = { 
   Provider: React.FC<{ children: ReactNode }> 
 }
 
-type LayoutProps = {
+export type LayoutProps = {
   config: Config;
 }
 
@@ -33,7 +33,7 @@ type Route = {
   name: string
   path: string
   redirect?: string
-  meta?: { title?: string; layout?: number }
+  meta?: { title?: string; description?: string; layout?: number; prerender?: boolean }
 }
 
 type RouteWithPolicies = Route & {
@@ -43,23 +43,23 @@ type RouteWithPolicies = Route & {
 
 let lastRedirectUrl = ''
 let lastRedirectTimesForSameUrl: number[] = []
+let defaultTitle: string | undefined
 
-export async function setupApp(config: Config, storeContainer: StoreContainer, layouts: React.FC<LayoutProps>[]) {
+export function setupApp(config: Config, storeContainer: StoreContainer, layouts: React.FC<LayoutProps>[]) {
+  // With config.prerender, production builds also run the app in Node, which renders the pages instead of mounting
   if (!layouts) throw new Error('layouts are required')
+  if (PRERENDER) return import('./prerender').then(m => m.prerender(config, storeContainer, layouts))
+  return mountApp(config, storeContainer, layouts)
+}
+
+async function mountApp(config: Config, storeContainer: StoreContainer, layouts: React.FC<LayoutProps>[]) {
   if (!(window as unknown as { useTracked: unknown }).useTracked) {
     throw new Error('useTracked is not defined globally before setupApp()')
   }
   applyTheme()
 
   // Fetch state and init app
-  const settings: Settings = {
-    beforeApp: config.beforeApp || beforeApp,
-    isStatic: config.isStatic,
-    layouts: layouts,
-    allMiddleware: Object.assign(middleware, config.middleware || {}),
-    name: config.name,
-    titleSeparator: config.titleSeparator,
-  }
+  const settings = getSettings(config, layouts)
 
   // Setup the jwt token
   updateJwt(localStorage.getItem(injectedConfig.jwtName))
@@ -70,6 +70,18 @@ export async function setupApp(config: Config, storeContainer: StoreContainer, l
 
   const root = ReactDOM.createRoot(document.getElementById('app') as HTMLElement)
   root.render(<App settings={settings} config={config} storeContainer={storeContainer} />)
+}
+
+export function getSettings(config: Config, layouts: React.FC<LayoutProps>[]): Settings {
+  // App settings, shared with the prerender
+  return {
+    beforeApp: config.beforeApp || beforeApp,
+    isStatic: config.isStatic,
+    layouts: layouts,
+    allMiddleware: Object.assign(middleware, config.middleware || {}),
+    name: config.name,
+    titleSeparator: config.titleSeparator,
+  }
 }
 
 export function updateJwt(token?: string | null) {
@@ -119,7 +131,7 @@ function AfterApp({ settings }: { settings: Settings }) {
   return (null)
 }
 
-function getRouter({ settings, config }: { settings: Settings, config: Config }) {
+export function getRoutes({ settings, config }: { settings: Settings, config: Config }) {
   /**
    * Get all routes from components folder
    * @return {array} routes for for creatingBrowserRouter
@@ -182,7 +194,7 @@ function getRouter({ settings, config }: { settings: Settings, config: Config })
             meta: {
               ...(route.meta || {}),
               layout: layoutNum,
-              title: `${route.meta?.title ? `${route.meta.title}${settings.titleSeparator || ' - '}` : ''}${settings.name}`,
+              title: route.meta?.title ? `${route.meta.title}${settings.titleSeparator || ' - '}${settings.name}` : undefined,
             },
             middleware: routeMiddleware as string[],
             name: componentName,
@@ -196,7 +208,7 @@ function getRouter({ settings, config }: { settings: Settings, config: Config })
 
   // Generate createBrowserRouter array
   let nonce: boolean
-  const createRouterArray = layouts.map((layout, i) => {
+  return layouts.map((layout, i) => {
     if (!layout) return
     const Layout = settings.layouts[i]
     if (!Layout) throw new Error(`Please pass Layout${i+1 || ''} to appSetup()`)
@@ -214,6 +226,7 @@ function getRouter({ settings, config }: { settings: Settings, config: Config })
             <RouteComponent route={route} config={config} />
           ),
           path: route.path,
+          handle: route,
           loader: async ({ request }: { request: Request }) => { // request
             catchRedirectLoop(request, route.name)
             // wait for container/exposedStoreData to be setup (note that this causes ReactRouter to re-render, but not the page)
@@ -235,13 +248,14 @@ function getRouter({ settings, config }: { settings: Settings, config: Config })
       }),
     }
   }).filter(o => !!o)
+}
 
-  // console.log(createRouterArray) ////////////////////////
-
+function getRouter({ settings, config }: { settings: Settings, config: Config }) {
   // Create Browser/HashRouter (if there is no error above otheriwse router will be empty)
-  if (createRouterArray.length) {
-    if (settings.isStatic) return createHashRouter(createRouterArray) // Use HashRouter for demo
-    else return createBrowserRouter(createRouterArray) // Use BrowserRouter otherwise
+  const routes = getRoutes({ settings, config })
+  if (routes.length) {
+    if (settings.isStatic) return createHashRouter(routes) // Use HashRouter for demo
+    else return createBrowserRouter(routes) // Use BrowserRouter otherwise
   }
 }
 
@@ -267,7 +281,19 @@ function RestoreScroll() {
 
 function RouteComponent({ route, config }: { route: Route, config: Config }) {
   const Component = route.component
-  document.title = route.meta?.title || ''
+  // Title and meta description follow the route, skipped when prerendering in Node
+  if (typeof document !== 'undefined') {
+    // index.html's title is the fallback, the prerender keeps it in data-default
+    defaultTitle ??= document.querySelector('title')?.dataset.default ?? document.title
+    document.title = route.meta?.title || defaultTitle
+    // Pages without a description get none, so search engines don't see duplicates
+    let desc = document.querySelector<HTMLMetaElement>('meta[name="description"]')
+    if (!route.meta?.description) desc?.remove()
+    else {
+      desc ??= document.head.appendChild(Object.assign(document.createElement('meta'), { name: 'description' }))
+      desc.content = route.meta.description
+    }
+  }
   return (
     <Component route={route} config={config} />
   )

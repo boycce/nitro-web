@@ -6,21 +6,21 @@ export const SigninPage = () => <Signin config={config} />
 SigninPage.route = {
   '/signin': true,
   '/signout': true,
-  'meta': { 'title': 'Sign In', layout: 2 },
+  'meta': { 'title': 'Sign In', description: 'Sign in to your account.', layout: 2, prerender: true },
 }
 
 // Signup page
 export const SignupPage = () => <Signup config={config} />
 SignupPage.route = {
   '/signup': true,
-  'meta': { 'title': 'Sign Up', layout: 2 },
+  'meta': { 'title': 'Sign Up', description: 'Create your account and start your free trial.', layout: 2, prerender: true },
 }
 
 // Reset instructions page
 export const ResetInstructionsPage = () => <ResetInstructions />
 ResetInstructionsPage.route = {
   '/reset': true,
-  'meta': { 'title': 'Reset password', layout: 2 },
+  'meta': { 'title': 'Reset password', layout: 2, prerender: true },
 }
 
 // Reset password page

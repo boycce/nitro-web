@@ -120,6 +120,8 @@ export async function setupRouter (config) {
   // If the index file is missing that means webpack-dev-server is being used which
   // stores the bundled files in memory
   let indexExists = !!fs.existsSync(distDir + 'index.html')
+  // Pages prerendered by the build, e.g. dist/pages/signin.html for /signin
+  const pages = fs.existsSync(distDir + 'pages') ? fs.readdirSync(distDir + 'pages', { recursive: true }) : []
 
   // Register email routes for development
   // E.g. http://localhost:3001/email/welcome Or
@@ -157,7 +159,9 @@ export async function setupRouter (config) {
 
   // Catch all remaining routes, i.e 404
   expressApp.get('*', (req, res) => {
-    if (indexExists) res.sendFile(distDir + 'index.html')
+    const page = (req.path === '/' ? 'index' : req.path.slice(1)) + '.html'
+    if (pages.includes(page)) res.sendFile(distDir + 'pages/' + page)
+    else if (indexExists) res.sendFile(distDir + 'index.html')
     else { res.status(404); res.notFound() }
   })
 

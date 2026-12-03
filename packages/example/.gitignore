@@ -1,6 +1,8 @@
 # Application files
 .claude/worktrees
 .claude/launch.json
+.claude/screenshots
+.claude/mockups
 .temp-params.json
 .cache
 client/dist

@@ -6,6 +6,8 @@ node_modules
 package-lock.json
 .claude/worktrees
 .claude/launch.json
+.claude/screenshots
+.claude/mockups
 
 # User files
 ./.env

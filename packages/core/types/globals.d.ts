@@ -6,6 +6,8 @@ import { CSSInterpolation } from '@emotion/serialize'
 declare global {
   /** Webpack injected config variables */
   const INJECTED_CONFIG: Record<string, string|boolean|object>
+  /** Webpack injected, true in the Node build that prerenders pages (config.prerender) */
+  const PRERENDER: boolean
   /** Webpack svg loader */
   declare module '*.svg' {
     const content: React.FC<React.SVGProps<SVGElement>>

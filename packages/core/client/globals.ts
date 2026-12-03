@@ -14,7 +14,7 @@ declare global {
   const useState: typeof import('react').useState
 }
 
-Object.assign(window, {
+Object.assign(globalThis, {
   Link: Link,
   useCallback: useCallback,
   useEffect: useEffect,

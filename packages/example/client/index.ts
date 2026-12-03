@@ -12,7 +12,7 @@ const store = createStore<Store>({
   sharedCollections: { roleOptions: { rows: [], total: 0 } },
 })
 declare global { const useTracked: typeof store.useTracked }
-Object.assign(window, { useTracked: store.useTracked })
+Object.assign(globalThis, { useTracked: store.useTracked })
 
 // Auto-import page components, initialise app, and run config.beforeApp
 setupApp(config, store, [Layout1, Layout2])

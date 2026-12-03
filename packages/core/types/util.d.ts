@@ -352,7 +352,15 @@ export function getPrefixWidth(prefix: string, paddingRight?: number): number;
  */
 export function getDirectories(path: {
     join: (...args: string[]) => string;
-}, pwd?: string): object;
+}, pwd?: string): {
+    clientDir: string;
+    componentsDir: string;
+    distDir: string;
+    emailTemplateDir: string;
+    imgsDir: string;
+    fontsDir: string;
+    tmpDir: string;
+};
 /**
  * Returns a Stripe client promise
  * @param {string} stripePublishableKey

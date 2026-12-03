@@ -7,6 +7,7 @@ import HtmlWebpackPlugin from 'html-webpack-plugin'
 import MiniCssExtractPlugin from 'mini-css-extract-plugin'
 import webpackNodeExternals from 'webpack-node-externals'
 import path from 'path'
+import { execFileSync } from 'child_process'
 // import ReactRefreshWebpackPlugin from '@pmmmwh/react-refresh-webpack-plugin'
 import tailwindcss from 'tailwindcss'
 import webpack from 'webpack'
@@ -40,7 +41,7 @@ console.warn = (arg1, arg2, arg3, ...args) => {
 
 // process.traceDeprecation = true
 export const getConfig = (config) => {
-  const { client, name='', pwd, env='development', homepage, publicPath, version, port=3000, portServer=3001 } = config
+  const { client, name='', pwd, env='development', homepage, publicPath, version, port=3000, portServer=3001, prerender } = config
   const { clientDir, componentsDir, distDir, imgsDir, fontsDir } = getDirectories(path, pwd)
   const publicPathResolved = getPublicPath(env, homepage, publicPath)
   
@@ -50,7 +51,8 @@ export const getConfig = (config) => {
 
   if (!name) throw new Error('No name found in config environement variables?')
 
-  return (env, argv) => [{
+  return (env, argv) => withPrerender([{
+    name: 'client',
     devtool: isBuild ? false : 'source-map',
     entry: clientDir + 'index.ts',
     // entry: isBuild ? './client/index.tsx' : ['webpack-plugin-serve/client', './client/index.tsx'], // check this
@@ -292,6 +294,7 @@ export const getConfig = (config) => {
         ],
       }),
       new webpack.DefinePlugin({
+        PRERENDER: false,
         INJECTED_CONFIG: JSON.stringify({
           ...(client||{}),
           isDemo: !!process.env.isDemo,
@@ -331,6 +334,38 @@ export const getConfig = (config) => {
       aggregateTimeout: 50,
       ignored: new RegExp(`(${componentsDir}.*\\.api\\.js$|node_modules/(?!cherry))`),
     },
+  }], prerender, clientDir, pwd)
+}
+
+function withPrerender(configs, prerender, clientDir, pwd) {
+  /**
+   * With config.prerender, production builds also bundle the app for Node and run it once the app is built,
+   * where setupApp() renders the routes with meta.prerender to dist/pages instead of mounting
+   */
+  if (!isBuild || !prerender) return configs
+  const [client] = configs
+  const out = path.join(pwd, 'server', 'dist', 'prerender.mjs')
+  const css = String(/\.css$/)
+  const define = client.plugins.find(plugin => plugin instanceof webpack.DefinePlugin)
+  return [client, {
+    name: 'prerender',
+    dependencies: ['client'],
+    mode: 'production',
+    target: 'node',
+    devtool: false,
+    entry: clientDir + 'index.ts',
+    output: { path: path.dirname(out), filename: path.basename(out), publicPath: client.output.publicPath },
+    module: { rules: client.module.rules.map(rule => String(rule.test) === css ? { test: rule.test, type: 'asset/source' } : rule) },
+    plugins: [
+      new webpack.DefinePlugin({ ...define.definitions, PRERENDER: true }),
+      new webpack.optimize.LimitChunkCountPlugin({ maxChunks: 1 }),
+      { apply: compiler => compiler.hooks.done.tap('Prerender', stats => {
+        if (!stats.hasErrors()) execFileSync('node', [out], { cwd: pwd, stdio: 'inherit' })
+      }) },
+    ],
+    resolve: client.resolve,
+    optimization: { minimize: false },
+    stats: client.stats,
   }]
 }
 

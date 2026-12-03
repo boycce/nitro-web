@@ -924,7 +924,7 @@ export function getPrefixWidth (prefix, paddingRight=0) {
  * Returns a list of project directories
  * @param {{ join: (...args: string[]) => string }} path - e.g. `import path from 'path'`
  * @param {string} [pwd]
- * @returns {object}
+ * @returns {{ clientDir: string, componentsDir: string, distDir: string, emailTemplateDir: string, imgsDir: string, fontsDir: string, tmpDir: string }}
  */
 export function getDirectories (path, pwd) {
   const _pwd = pwd || process.env.PWD || ''
