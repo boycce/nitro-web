@@ -6,6 +6,7 @@ export function inviteConfirm(req: any, res: any): Promise<void>;
 export function invitePreConfirm(req: any, res: any): Promise<void>;
 export function updateMemberRole(req: any, res: any): Promise<void>;
 export function removeMember(req: any, res: any): Promise<void>;
+export function removeCompanyMember(cid: any, uidOrEmail: any): Promise<void>;
 export function userFindFromProvider(query: any, passwordToCheck: any, ...args: any[]): Promise<any>;
 export function googleUserCreate(info: any, baseUrl: any, body?: {}): Promise<any>;
 export function userSigninGetStore(user: any, isDesktop: any): Promise<{
@@ -111,6 +112,7 @@ export namespace auth {
     export { inviteConfirm };
     export { updateMemberRole };
     export { removeMember };
+    export { removeCompanyMember };
     export { googleUserCreate };
 }
 export const routes: {

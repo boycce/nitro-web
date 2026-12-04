@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0 (2026-12-04)
+
+- custom company roles, safer invites and bulk member removal ([6f7e14e](https://github.com/boycce/nitro-web/commit/6f7e14e))
+  - **Breaking:** companyRole was removed from nitro's User type, add it to your project's own User type if you read it
+- keep the default outline width when a project adds its own classes ([d543df7](https://github.com/boycce/nitro-web/commit/d543df7))
+
 ## 0.4.3 (2026-12-03)
 
 - hydrate prerendered pages instead of redrawing them ([1d96341](https://github.com/boycce/nitro-web/commit/1d96341))

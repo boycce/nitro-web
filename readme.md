@@ -115,6 +115,7 @@ As followed by [https://github.com/shanraisshan/claude-code-best-practice](https
 
 | Version | How to update |
 | --- | --- |
+| [0.5.0](packages/core/CHANGELOG.md#050-2026-12-04) | companyRole was removed from nitro's User type, add it to your project's own User type if you read it |
 | [0.4.2](packages/core/CHANGELOG.md#042-2026-12-03) | a custom elements.Header now replaces the auth page title, so put the title in your Header if you still want it |
 | [0.4.0](packages/core/CHANGELOG.md#040-2026-12-01) | use 'reset-instructions' and 'invite-instructions' instead of 'reset-password' and 'invite-user' if you call sendEmail with nitro's default templates |
 | [0.3.34](packages/core/CHANGELOG.md#0334-2026-11-27) | hide the remove member action for the signed in user if your app shouldn't let people remove themselves |
@@ -123,11 +124,11 @@ As followed by [https://github.com/shanraisshan/claude-code-best-practice](https
 
 | Version | Changes |
 | --- | --- |
+| [0.5.0](packages/core/CHANGELOG.md#050-2026-12-04) | custom company roles, safer invites and bulk member removal; keep the default outline width when a project adds its own classes |
 | [0.4.3](packages/core/CHANGELOG.md#043-2026-12-03) | hydrate prerendered pages instead of redrawing them |
 | [0.4.2](packages/core/CHANGELOG.md#042-2026-12-03) | let password resets work without a first name; add class names and let a header replace the title; add an html cache time, off by default; prerender public pages with their own titles and descriptions; add custom select icons and input width theme keys; toggles can set a custom size and knob classes; add a default sort column and custom sort icon; let the master password sign in to accounts without a password; keep the hidden google button within the visible button at any size |
 | [0.4.1](packages/core/CHANGELOG.md#041-2026-12-01) | add google sign in button for signin and signup |
 | [0.4.0](packages/core/CHANGELOG.md#040-2026-12-01) | user invite emails name the app instead of a missing company; reset and invite emails find nitro's default templates; send with mailtrap when only mailtrapKey is set; upgrade nodemailer to 10 for its security fixes |
-| [0.3.36](packages/core/CHANGELOG.md#0336-2026-11-30) | forward stripe webhooks to the project's api port |
 <!-- /changelog -->
 
 See the [changelog](packages/core/CHANGELOG.md) for everything.
