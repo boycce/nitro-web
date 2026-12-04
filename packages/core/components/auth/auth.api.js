@@ -27,7 +27,7 @@ export const auth = {
   userFindFromProvider, userSigninGetStore, getStore, addUserToCompany,
   userCreate, passwordValidate, tokenCreate, tokenParse, tokenSend,
   tokenConfirmForReset, tokenConfirmForSingleTenant, tokenConfirmForMultiTenant,
-  getBaseUrl, invitePreConfirm, inviteConfirm, updateMemberRole, removeMember,
+  getBaseUrl, invitePreConfirm, inviteConfirm, updateMemberRole, removeMember, removeCompanyMember,
   googleUserCreate,
 }
 
@@ -248,7 +248,8 @@ export async function inviteInstructions(req, res) {
       return res.json({})
 
     } else {
-      const { companyId, email, firstName, role } = req.body
+      const { companyId, firstName, role } = req.body
+      const email = (req.body.email || '').trim().toLowerCase() // invites are matched by lowercase email
       if (!companyId) throw new Error('CompanyId is missing from the request body.')
       const company = await db.company.findOne({ query: { _id: db.id(companyId) }, project: { users: 1 } })
 
@@ -258,9 +259,8 @@ export async function inviteInstructions(req, res) {
         throw new Error('Only company owners can invite users to this company.')
       }
 
-      // Is there an exsiting user witht his email?
-      const existingUserCheck = (authConfig.autoAddExistingUsers || authConfig.limitOneTenantPerUser) ? true : false
-      const existingUser = existingUserCheck ? await db.user.findOne({ query: { email }, project: { firstName: 1, company: 1 } }) : null
+      // Is there an existing user with this email?
+      const existingUser = await db.user.findOne({ query: { email }, project: { firstName: 1, company: 1 } })
       const autoAdd = authConfig.autoAddExistingUsers && existingUser
 
       // Check if the user is already a member of another company (the extra condition is to handle user's missing from company.users)
@@ -268,11 +268,12 @@ export async function inviteInstructions(req, res) {
         throw new Error('This user is already a member of another company.')
       }
 
+      // Make sure the user is not already a member of the company
+      if (existingUser && company.users?.some(u => u._id.toString() === existingUser._id.toString())) {
+        throw new Error('User is already a member of this company.')
+      }
+
       if (autoAdd) {
-        // Make sure the user is not already a member of the company
-        if (company?.users?.some(u => u._id.toString() === existingUser._id.toString())) {
-          throw new Error('User is already a member of this company.')
-        }
         // Add the user to the company
         await auth.addUserToCompany(companyId, existingUser._id, role)
 
@@ -367,35 +368,7 @@ export async function updateMemberRole(req, res) {
 
 export async function removeMember(req, res) {
   try {
-    const { cid, uidOrEmail } = req.params
-    const companyId = db.id(cid)
-    const uid = uidOrEmail.includes('@') ? null : db.id(uidOrEmail)
-    const email = uidOrEmail.includes('@') ? uidOrEmail.trim().toLowerCase() : null
-
-    const company = await db.company.findOne({ query: { _id: companyId }, blacklist: false, project: { users: 1, invites: 1 } })
-    if (!company) throw { title: 'error', detail: 'Company not found.' }
-    if (uid && !company.users.find((u) => u._id.toString() === uid.toString())) throw { title: 'error', detail: 'User not found.' }
-    if (email && !company.invites.find((i) => i.email === email)) throw { title: 'error', detail: 'Invite not found.' }
-    if (uid) ensureNotLastOwner(company?.users, uid)
-    
-    // Remove the user from the company
-    await db.company.update({
-      query: { _id: companyId, ...(uid ? { 'users._id': uid } : { 'invites.email': email }) },
-      $pull: { ...(uid ? { users: { _id: uid } } : { invites: { email } }) },
-    })
-    // Move the user's active company to another active one they belong to, e.g. when removing yourself
-    if (uid) {
-      const next = await db.company.findOne({
-        query: {
-          _id: { $ne: companyId },
-          status: 'active',
-          isDeleted: { $ne: true },
-          users: { $elemMatch: { _id: uid, status: 'active' } },
-        },
-        project: { _id: 1 },
-      })
-      await db.user.update({ query: { _id: uid, company: companyId }, $set: { company: next?._id || null } })
-    }
+    await auth.removeCompanyMember(req.params.cid, req.params.uidOrEmail)
     res.json({})
   } catch (err) {
     res.error(err)
@@ -403,6 +376,38 @@ export async function removeMember(req, res) {
 }
 
 /* ---- Overridable helpers ------------------ */
+
+export async function removeCompanyMember(cid, uidOrEmail) {
+  // Removes a user or a pending invite from the company, reusable for bulk removals
+  const companyId = db.id(cid)
+  const uid = uidOrEmail.includes('@') ? null : db.id(uidOrEmail)
+  const email = uidOrEmail.includes('@') ? uidOrEmail.trim().toLowerCase() : null
+
+  const company = await db.company.findOne({ query: { _id: companyId }, blacklist: false, project: { users: 1, invites: 1 } })
+  if (!company) throw { title: 'error', detail: 'Company not found.' }
+  if (uid && !company.users.find((u) => u._id.toString() === uid.toString())) throw { title: 'error', detail: 'User not found.' }
+  if (email && !company.invites.find((i) => i.email === email)) throw { title: 'error', detail: 'Invite not found.' }
+  if (uid) ensureNotLastOwner(company?.users, uid)
+
+  // Remove the user from the company
+  await db.company.update({
+    query: { _id: companyId, ...(uid ? { 'users._id': uid } : { 'invites.email': email }) },
+    $pull: { ...(uid ? { users: { _id: uid } } : { invites: { email } }) },
+  })
+  // Move the user's active company to another active one they belong to, e.g. when removing yourself
+  if (uid) {
+    const next = await db.company.findOne({
+      query: {
+        _id: { $ne: companyId },
+        status: 'active',
+        isDeleted: { $ne: true },
+        users: { $elemMatch: { _id: uid, status: 'active' } },
+      },
+      project: { _id: 1 },
+    })
+    await db.user.update({ query: { _id: uid, company: companyId }, $set: { company: next?._id || null } })
+  }
+}
 
 export async function userFindFromProvider(query, passwordToCheck) {
   /**

@@ -34,7 +34,6 @@ export type User = {
   name?: string
   avatar?: MonasteryFile
   isAdmin?: boolean
-  companyRole?: 'owner' | 'manager' // role in the active company, set by getStore
 }
 
 // A collection cached on the store (see the example project's client/use-fetch.ts)

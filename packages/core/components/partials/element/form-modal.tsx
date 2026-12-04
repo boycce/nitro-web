@@ -7,7 +7,7 @@ interface ModalProps {
   elements?: { Button?: typeof BaseButton } // pass your project's extended Button
   isOpen: boolean
   onClose: () => void
-  title: string
+  title: React.ReactNode
   subtitle?: React.ReactNode
   children?: React.ReactNode
   maxWidth?: string
@@ -45,6 +45,7 @@ export function ConfirmModal({
 }: ConfirmModalProps) {
   const [isLoading, setIsLoading] = useState(false)
   const Button = elements?.Button || BaseButton
+  const isDanger = /remove|delete/i.test(`${typeof title === 'string' ? title : ''} ${confirmText}`)
 
   // Cache the values to prevent flickering when closing
   const cached = useRef({ title, subtitle, confirmText, children })
@@ -74,7 +75,7 @@ export function ConfirmModal({
       {cached.current.children}
       <div className="self-stretch flex mt-1.5">
         <Button className="flex-1"
-          color={title.match(/remove|delete/i) ? 'danger' : 'primary'}
+          color={isDanger ? 'danger' : 'primary'}
           onClick={handleSubmit}
           isLoading={isLoading}
         >
