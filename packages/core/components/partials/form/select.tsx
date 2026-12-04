@@ -174,8 +174,9 @@ function SelectBase<IsMulti extends boolean = false>({
         merged[key] = { ...merged[key] }
         for (const key2 in value) {
           const value2 = value[key2 as keyof typeof value]
+          // Joined, not merged, so the default's "( ... )" fallback groups survive until getSelectClassName merges once
           // @ts-expect-error
-          merged[key][key2] = twMerge(merged[key][key2], value2)
+          merged[key][key2] = [merged[key][key2], value2].filter(Boolean).join(' ')
         }
       } else {
         // @ts-expect-error
