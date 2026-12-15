@@ -696,8 +696,9 @@ export function Styleguide({ className, elements, children, currencies, groups }
           <Heading>Date Inputs</Heading>
           <div class="grid grid-cols-1 gap-x-6 sm:grid-cols-3">
             <div>
-              <label for="dateTime">Date with time</label>
-              <Field name="dateTime" type="date" mode="single" showTime={true} state={state} onChange={(e) => onChange(e, setState)}
+              <label for="dateTime">Date with time (clearable)</label>
+              <Field name="dateTime" type="date" mode="single" showTime={true} isClearable={true} state={state}
+                onChange={(e) => onChange(e, setState)}
                 // Testing timezone support:
                 // tz="Pacific/Honolulu"
                 // DropdownProps={{ menuIsOpen: true }} 

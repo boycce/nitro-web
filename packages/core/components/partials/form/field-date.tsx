@@ -30,6 +30,8 @@ type PreFieldDateProps = Omit<React.InputHTMLAttributes<HTMLInputElement>, 'onCh
   Icon?: React.ReactNode
   /** direction of the dropdown */
   dir?: 'bottom-left'|'bottom-right'|'top-left'|'top-right'
+  /** Shows an x in place of the icon to clear the value, onChange is called with null */
+  isClearable?: boolean
   /** Calendar props */
   DayPickerProps?: DayPickerProps
   /** Dropdown props */
@@ -61,6 +63,7 @@ const errors: string[] = []
 export function FieldDate({
   dir = 'bottom-left',
   Icon,
+  isClearable: _isClearable, // used by <Field>, kept off the input
   numberOfMonths,
   onChange: onChangeProp,
   pattern: patternProp,

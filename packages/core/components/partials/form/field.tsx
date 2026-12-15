@@ -6,7 +6,7 @@ import { type FieldCurrencyProps, FieldCurrency } from './field-currency'
 import { type FieldDateProps, FieldDate } from './field-date'
 import { twMerge, getErrorFromState, deepFind } from 'nitro-web/util'
 import { Errors, type Error } from 'nitro-web/types'
-import { MailIcon, CalendarIcon, FunnelIcon, SearchIcon, EyeIcon, EyeOffIcon, ClockIcon, PaperclipIcon } from 'lucide-react'
+import { MailIcon, CalendarIcon, FunnelIcon, SearchIcon, EyeIcon, EyeOffIcon, ClockIcon, PaperclipIcon, XIcon } from 'lucide-react'
 import { memo, useState } from 'react'
 
 type FieldType = 'text' | 'number' | 'password' | 'email' | 'filter' | 'search' | 'textarea' 
@@ -102,6 +102,22 @@ function FieldBase({ state, icon, iconPos: ip, errorTitle, inputClassName, ...pr
     Icon = <IconWrapper iconPos={iconPos} icon={icon || <SearchIcon />} className="size-[14px] size-input-icon" />
   } else if (type == 'color') {
     Icon = <IconWrapper iconPos={iconPos} icon={icon || <ColorSvg hex={value}/>} className="size-[17px]" />
+  } else if (type == 'date' && props.isClearable && !props.disabled && [value].flat().some(Boolean)) {
+    Icon = <IconWrapper
+      iconPos={iconPos}
+      icon={
+        // Same look as the select's clear button
+        <span className="block p-1 -m-1 rounded-md text-muted-foreground hover:bg-danger/10 hover:text-danger-foreground">
+          <XIcon size={14} />
+        </span>
+      }
+      onMouseDown={(e: React.MouseEvent) => e.stopPropagation()} // keep the calendar closed
+      onClick={(e: React.MouseEvent) => {
+        e.stopPropagation()
+        props.onChange?.({ target: { name: props.name, value: null } })
+      }}
+      className="size-[14px] size-input-icon pointer-events-auto cursor-pointer"
+    />
   } else if (type == 'date' && props.mode == 'time') {
     Icon = <IconWrapper iconPos={iconPos} icon={icon || <ClockIcon />} className="size-[14px] size-input-icon" /> 
   } else if (type == 'date') {
