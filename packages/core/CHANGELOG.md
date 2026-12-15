@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.1 (2026-12-15)
+
+- add a clear button to date fields ([92ba759](https://github.com/boycce/nitro-web/commit/92ba759))
+
 ## 0.5.0 (2026-12-04)
 
 - custom company roles, safer invites and bulk member removal ([6f7e14e](https://github.com/boycce/nitro-web/commit/6f7e14e))

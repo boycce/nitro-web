@@ -93,7 +93,7 @@ console.log(res) // if config.emailTestMode=true, the template will be returned
 
 ### Common packages
 
-- `pdf-to-img`
+- `pdf-to-img`: also add `"canvas"` to your project's dependencies, at the exact version `pdf-to-img` asks for (e.g. `3.1.0`). `pdfjs-dist`, which it uses, only looks for `canvas` at the root of node_modules, so without it PDF images warn "Cannot polyfill DOMMatrix" and may render wrong.
 - `pdfmake`
 - `react-chartjs-2`
 - `jest: ^29.7.0`
@@ -124,11 +124,11 @@ As followed by [https://github.com/shanraisshan/claude-code-best-practice](https
 
 | Version | Changes |
 | --- | --- |
+| [0.5.1](packages/core/CHANGELOG.md#051-2026-12-15) | add a clear button to date fields |
 | [0.5.0](packages/core/CHANGELOG.md#050-2026-12-04) | custom company roles, safer invites and bulk member removal; keep the default outline width when a project adds its own classes |
 | [0.4.3](packages/core/CHANGELOG.md#043-2026-12-03) | hydrate prerendered pages instead of redrawing them |
 | [0.4.2](packages/core/CHANGELOG.md#042-2026-12-03) | let password resets work without a first name; add class names and let a header replace the title; add an html cache time, off by default; prerender public pages with their own titles and descriptions; add custom select icons and input width theme keys; toggles can set a custom size and knob classes; add a default sort column and custom sort icon; let the master password sign in to accounts without a password; keep the hidden google button within the visible button at any size |
 | [0.4.1](packages/core/CHANGELOG.md#041-2026-12-01) | add google sign in button for signin and signup |
-| [0.4.0](packages/core/CHANGELOG.md#040-2026-12-01) | user invite emails name the app instead of a missing company; reset and invite emails find nitro's default templates; send with mailtrap when only mailtrapKey is set; upgrade nodemailer to 10 for its security fixes |
 <!-- /changelog -->
 
 See the [changelog](packages/core/CHANGELOG.md) for everything.
