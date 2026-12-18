@@ -382,12 +382,15 @@ export const middleware = {
   // --- Custom middleware ----------------------
 
   claudeDevAuth: async (req, res, next) => {
-    // Auto-login the Claude browser as a dev user so it skips the signin flow when testing the app. Opt in by
-    // setting config.placeholderEmail; only ever runs in development and only for the Claude user-agent.
+    // Auto-login the Claude or T3 browser as a dev user so it skips the signin flow when testing the app. Opt in by
+    // setting config.placeholderEmail; only ever runs in development and only for those browsers.
     try {
       if (configLocal.env !== 'development' || !configLocal.placeholderEmail) return next()
       if (req.user) return next() // a real JWT already resolved a user, don't override
-      if (!(req.headers['user-agent'] || '').includes('Claude/')) return next()
+      // T3's browser sends only the Chromium brand, Chrome and Edge add their own
+      const ch = req.headers['sec-ch-ua'] || ''
+      const isT3 = ch.includes('Chromium') && !ch.split(',').some(b => !/Chromium|Brand/.test(b))
+      if (!(req.headers['user-agent'] || '').includes('Claude/') && !isT3) return next()
       req.user = await userFindFromProvider({ email: configLocal.placeholderEmail })
       next()
     } catch (err) {
