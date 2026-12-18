@@ -124,11 +124,11 @@ As followed by [https://github.com/shanraisshan/claude-code-best-practice](https
 
 | Version | Changes |
 | --- | --- |
+| [0.5.2](packages/core/CHANGELOG.md#052-2026-12-18) | auto login the T3 Code browser in development |
 | [0.5.1](packages/core/CHANGELOG.md#051-2026-12-15) | add a clear button to date fields |
 | [0.5.0](packages/core/CHANGELOG.md#050-2026-12-04) | custom company roles, safer invites and bulk member removal; keep the default outline width when a project adds its own classes |
 | [0.4.3](packages/core/CHANGELOG.md#043-2026-12-03) | hydrate prerendered pages instead of redrawing them |
 | [0.4.2](packages/core/CHANGELOG.md#042-2026-12-03) | let password resets work without a first name; add class names and let a header replace the title; add an html cache time, off by default; prerender public pages with their own titles and descriptions; add custom select icons and input width theme keys; toggles can set a custom size and knob classes; add a default sort column and custom sort icon; let the master password sign in to accounts without a password; keep the hidden google button within the visible button at any size |
-| [0.4.1](packages/core/CHANGELOG.md#041-2026-12-01) | add google sign in button for signin and signup |
 <!-- /changelog -->
 
 See the [changelog](packages/core/CHANGELOG.md) for everything.

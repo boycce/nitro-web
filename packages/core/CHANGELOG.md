@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.2 (2026-12-18)
+
+- auto login the T3 Code browser in development ([63bd3bd](https://github.com/boycce/nitro-web/commit/63bd3bd))
+
 ## 0.5.1 (2026-12-15)
 
 - add a clear button to date fields ([92ba759](https://github.com/boycce/nitro-web/commit/92ba759))
