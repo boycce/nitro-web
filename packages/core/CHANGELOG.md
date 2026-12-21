@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.4 (2026-12-21)
+
+- show separate from and to calendars in date fields ([8bcae58](https://github.com/boycce/nitro-web/commit/8bcae58))
+- date range filters work with only one date set ([0d98c7a](https://github.com/boycce/nitro-web/commit/0d98c7a))
+
 ## 0.5.3 (2026-12-21)
 
 - stop the date clear button opening a row's link ([7fb423c](https://github.com/boycce/nitro-web/commit/7fb423c))

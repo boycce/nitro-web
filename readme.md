@@ -124,11 +124,11 @@ As followed by [https://github.com/shanraisshan/claude-code-best-practice](https
 
 | Version | Changes |
 | --- | --- |
+| [0.5.4](packages/core/CHANGELOG.md#054-2026-12-21) | show separate from and to calendars in date fields; date range filters work with only one date set |
 | [0.5.3](packages/core/CHANGELOG.md#053-2026-12-21) | stop the date clear button opening a row's link |
 | [0.5.2](packages/core/CHANGELOG.md#052-2026-12-18) | auto login the T3 Code browser in development |
 | [0.5.1](packages/core/CHANGELOG.md#051-2026-12-15) | add a clear button to date fields |
 | [0.5.0](packages/core/CHANGELOG.md#050-2026-12-04) | custom company roles, safer invites and bulk member removal; keep the default outline width when a project adds its own classes |
-| [0.4.3](packages/core/CHANGELOG.md#043-2026-12-03) | hydrate prerendered pages instead of redrawing them |
 <!-- /changelog -->
 
 See the [changelog](packages/core/CHANGELOG.md) for everything.
