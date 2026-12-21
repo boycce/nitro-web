@@ -1546,7 +1546,7 @@ export function parseFilters(query, config) {
       const [start, end] = val.split(',').map(Number)
       if (isNaN(start) && isNaN(end)) throw new Error(`The "${key}" filter has an invalid value "${val}". Expected a date range.`)
       else if (isNaN(start)) returnedMongoQuery[key] = { $gte: 0, $lte: end }
-      else if (isNaN(end)) returnedMongoQuery[key] = { $gte: start }
+      else if (!end) returnedMongoQuery[key] = { $gte: start } // an empty end is 0, e.g. '1766275200000,'
       else returnedMongoQuery[key] = { $gte: start, $lte: end }
 
     // Enum

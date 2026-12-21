@@ -142,7 +142,7 @@ export function Filters({
   function parseDateValue(input: unknown, name: string) {
     const number = parseFloat(input + '')
     if (typeof input === 'undefined') return undefined
-    else if (input === null) return null
+    else if (input === null || input === '') return null // one side of a date range can be empty
     if (isNaN(number)) console.error(`The "${name}" filter expected a number, received:`, input)
     else return number
   }
