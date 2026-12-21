@@ -92,6 +92,7 @@ export function Styleguide({ className, elements, children, currencies, groups }
       customer: '1',
       date: Date.now(),
       dateRange: [Date.now(), Date.now() + 1000 * 60 * 60 * 24 * 33],
+      dateFromTo: [Date.now(), Date.now() + 1000 * 60 * 60 * 24 * 33],
       dateMultiple: [Date.now(), Date.now() + 1000 * 60 * 60 * 24 * 2],
       dateTime: Date.now(),
       time: Date.now(),
@@ -114,6 +115,7 @@ export function Styleguide({ className, elements, children, currencies, groups }
       percent: 875,
       date: Date.now() + 1000 * 60 * 60 * 24 * 1.2,
       dateRange: [Date.now(), Date.now() + 1000 * 60 * 60 * 24 * 5.2],
+      dateFromTo: [Date.now(), Date.now() + 1000 * 60 * 60 * 24 * 5.2],
       dateMultiple: [Date.now(), Date.now() + 1000 * 60 * 60 * 24 * 3.2],
       dateTime: Date.now() + 1000 * 60 * 60 * 24 * 2.2,
       time: Date.now() + 1000 * 60 * 60 * 1.2,
@@ -717,6 +719,11 @@ export function Styleguide({ className, elements, children, currencies, groups }
                   disabled: { after: new Date(Date.now() + 1000 * 60 * 60 * 24 * 45) },
                 }} 
               />
+            </div>
+            <div>
+              <label for="dateFromTo">Date from & to (clearable, right aligned)</label>
+              <Field name="dateFromTo" type="date" mode="range" showFromTo={true} isClearable={true} state={state}
+                onChange={(e) => onChange(e, setState)} dir="bottom-right" />
             </div>
             <div>
               <label for="dateMultiple">Date multi-select (right aligned)</label>

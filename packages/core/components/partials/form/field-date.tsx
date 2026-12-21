@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { format, isValid, parse } from 'date-fns'
+import { formatCaption } from 'react-day-picker'
 import { tz as _tz, TZDate } from '@date-fns/tz'
 import { getPrefixWidth } from 'nitro-web/util'
 import { Button, Calendar, Dropdown, DropdownProps, TimePicker } from 'nitro-web'
@@ -20,6 +21,8 @@ type PreFieldDateProps = Omit<React.InputHTMLAttributes<HTMLInputElement>, 'onCh
   mode: 'single' | 'multiple' | 'range' | 'time'
   /** show the time picker for single mode*/
   showTime?: boolean
+  /** show separate from and to calendars for range mode, either side can be left empty, e.g. [from, null] */
+  showFromTo?: boolean
   /** pattern to use for the date picker */
   pattern?: string
   /** prefix to add to the input */
@@ -68,6 +71,7 @@ export function FieldDate({
   onChange: onChangeProp,
   pattern: patternProp,
   prefix = '',
+  showFromTo,
   showTime,
   DayPickerProps,
   DropdownProps,
@@ -149,6 +153,23 @@ export function FieldDate({
     else setInternalValue(preInternalValue({ ...props, value: value } as FieldDateProps))
   }
 
+  function onFromToChange(index: 0 | 1, value: Timestamp) {
+    // Updates one side of the range, and moves the other side along if the dates are out of order
+    const range = [internalValue[0] ?? null, internalValue[1] ?? null]
+    range[index] = value
+    if (range[0] && range[1] && range[0] > range[1]) range[index ? 0 : 1] = value
+    onChange<TimestampArray>(range.some(Boolean) ? range : null)
+  }
+
+  function getCaptionFormatter(label: string): DayPickerProps['formatters'] {
+    // Adds a label before the month, e.g. 'From: December 2026'
+    const formatters = DayPickerProps?.formatters
+    return {
+      ...formatters,
+      formatCaption: (...args) => `${label}: ${(formatters?.formatCaption ?? formatCaption)(...args)}`,
+    }
+  }
+
   function onInputChange(e: React.ChangeEvent<HTMLInputElement>) {
     // Calls onChange (should update state, thus updating the value) with "raw" values
     setInputValueSticky(e.target.value) // keep the sticky input value in sync
@@ -162,8 +183,12 @@ export function FieldDate({
     // For range mode we need limit the array to 2
     if (props.mode == 'range' && timestamps.length > 1) timestamps.length = 2
 
-    // Swap range dates if needed
-    if (props.mode == 'range' && (timestamps[0] || 0) > (timestamps[1] || 0)) timestamps = [timestamps[0], timestamps[0]]
+    // From and to always needs two values
+    if (props.mode == 'range' && showFromTo) timestamps = [timestamps[0], timestamps[1] ?? null]
+
+    // Swap range dates if needed, an empty to date is allowed for from and to
+    const isOpenEnded = showFromTo && !timestamps[1]
+    if (props.mode == 'range' && !isOpenEnded && (timestamps[0] || 0) > (timestamps[1] || 0)) timestamps = [timestamps[0], timestamps[0]]
 
     // Remove/nullify invalid dates
     if (props.mode == 'range') timestamps = timestamps.map(o => o ?? null)
@@ -178,8 +203,8 @@ export function FieldDate({
     }
     
     // Update the value
-    const value = props.mode == 'single' || props.mode == 'time' ? timestamps[0] ?? null : timestamps
-    onChange(value)
+    if (props.mode == 'single' || props.mode == 'time') onChange(timestamps[0] ?? null)
+    else onChange(showFromTo && !timestamps.some(Boolean) ? null : timestamps)
   }
 
   function onNowClick() {
@@ -210,7 +235,20 @@ export function FieldDate({
               <Calendar {...commonCalendarProps} mode="single" value={internalValue[0]} onChange={onChange<Timestamp>} />
             }
             {
-              (props.mode == 'range' || props.mode == 'multiple') &&
+              props.mode == 'range' && showFromTo &&
+              <div className="flex flex-col sm:flex-row">
+                <div>
+                  <Calendar {...commonCalendarProps} mode="single" month={internalValue[0] ?? internalValue[1] ?? undefined} 
+                    formatters={getCaptionFormatter('From')} value={internalValue[0]} onChange={(value) => onFromToChange(0, value)} />
+                </div>
+                <div className="border-t sm:border-t-0 sm:border-l border-accent">
+                  <Calendar {...commonCalendarProps} mode="single" month={internalValue[1] ?? internalValue[0] ?? undefined} 
+                    formatters={getCaptionFormatter('To')} value={internalValue[1]} onChange={(value) => onFromToChange(1, value)} />
+                </div>
+              </div>
+            }
+            {
+              ((props.mode == 'range' && !showFromTo) || props.mode == 'multiple') &&
               <Calendar {...commonCalendarProps} mode={props.mode} value={internalValue} onChange={onChange<TimestampArray>} />
             }
             {

@@ -54,7 +54,7 @@ export function Calendar({ value, numberOfMonths, month: monthProp, className, p
   }, [value])
 
   // Hold the month in state to control the calendar when the input changes
-  const [month, setMonth] = useState(internalValue[0] as Date)
+  const [month, setMonth] = useState((internalValue[0] ?? (monthProp ? new TZDate(monthProp, tz) : undefined)) as Date)
 
   // Update the month if its changed from an outside source
   useEffect(() => {
