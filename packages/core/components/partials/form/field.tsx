@@ -112,10 +112,7 @@ function FieldBase({ state, icon, iconPos: ip, errorTitle, inputClassName, ...pr
         </span>
       }
       onMouseDown={(e: React.MouseEvent) => e.stopPropagation()} // keep the calendar closed
-      onClick={(e: React.MouseEvent) => {
-        e.stopPropagation()
-        props.onChange?.({ target: { name: props.name, value: null } })
-      }}
+      onClick={() => props.onChange?.({ target: { name: props.name, value: null } })}
       className="size-[14px] size-input-icon pointer-events-auto cursor-pointer"
     />
   } else if (type == 'date' && props.mode == 'time') {
