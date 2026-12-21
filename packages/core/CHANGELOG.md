@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.3 (2026-12-21)
+
+- stop the date clear button opening a row's link ([7fb423c](https://github.com/boycce/nitro-web/commit/7fb423c))
+
 ## 0.5.2 (2026-12-18)
 
 - auto login the T3 Code browser in development ([63bd3bd](https://github.com/boycce/nitro-web/commit/63bd3bd))
